@@ -226,6 +226,33 @@ class Burn(Base):
     )
 
 
+class Penalty(Base):
+    """Staff-applied merit penalty on a single day (distinct from Burn).
+
+    Removes war-effort merits for one day. `amount` NULL = the whole day's
+    war merits; otherwise exactly `amount`. `as_farming` True reclassifies the
+    removed merits as farming (shown mustard) instead of destroying them (red).
+    """
+
+    __tablename__ = "penalties"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    character_id: Mapped[int] = mapped_column(
+        ForeignKey("members.character_id"), nullable=False
+    )
+    season_id: Mapped[int] = mapped_column(ForeignKey("seasons.id"), nullable=False)
+    penalty_date: Mapped[date] = mapped_column(Date, nullable=False)
+    amount: Mapped[Optional[int]] = mapped_column(Integer)
+    as_farming: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    notes: Mapped[Optional[str]] = mapped_column(Text)
+    recorded_by: Mapped[Optional[str]] = mapped_column(String(64))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        Index("ix_penalty_member_season", "character_id", "season_id"),
+    )
+
+
 # ============================================================================
 # EXTENSIBILITY TABLES (staff-editable without code changes)
 # ============================================================================
@@ -356,6 +383,7 @@ class Score(Base):
     merits_cumulative: Mapped[int] = mapped_column(Integer, default=0)
     merits_farmed_deduction: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     merits_burn_deduction: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    merits_penalty_deduction: Mapped[int] = mapped_column(Integer, default=0, nullable=False, server_default="0")
     merits_effective: Mapped[Optional[int]] = mapped_column(Integer)
     deaths_t45: Mapped[int] = mapped_column(Integer, default=0)
     healing_t45: Mapped[int] = mapped_column(Integer, default=0)
@@ -611,6 +639,40 @@ class SeasonFarmingWindow(Base):
 
     season: Mapped["Season"] = relationship(back_populates="farming_windows")
 
+class CombatCredit(Base):
+    """War-merit credit that offsets a farming window's deduction for a player.
+
+    Declared by staff when a real battle happened inside a window that also
+    caught farming. The credited amount is a human-declared war-merit figure
+    (not a measurement — the export does not separate war from farm merits).
+    In scoring it is capped at what the window actually deducted from that
+    player, so it can only cancel part of the deduction, never add free
+    merits, and has no effect until the window is active.
+    """
+
+    __tablename__ = "combat_credits"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    season_id: Mapped[int] = mapped_column(
+        ForeignKey("seasons.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    window_id: Mapped[int] = mapped_column(
+        ForeignKey("season_farming_windows.id", ondelete="CASCADE"),
+        nullable=False, index=True,
+    )
+    character_id: Mapped[int] = mapped_column(
+        ForeignKey("members.character_id"), nullable=False
+    )
+    merits_credited: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    created_by: Mapped[Optional[str]] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("window_id", "character_id", name="uq_combat_credit_window_char"),
+    )
+
+
 class PasswordResetToken(Base):
     __tablename__ = "password_reset_tokens"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -728,3 +790,296 @@ class Migration(Base):
         Index("ix_migration_direction", "direction"),
     )
 
+
+
+class HeroRef(Base):
+    __tablename__ = "heroes_ref"
+    title: Mapped[Optional[str]] = mapped_column(String(96))
+    hero_class: Mapped[Optional[str]] = mapped_column(String(16))
+    generation: Mapped[Optional[int]] = mapped_column(Integer)
+    has_awaken: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    skill1: Mapped[Optional[str]] = mapped_column(String(64))
+    skill2: Mapped[Optional[str]] = mapped_column(String(64))
+    skill3: Mapped[Optional[str]] = mapped_column(String(64))
+    skill4: Mapped[Optional[str]] = mapped_column(String(64))
+    awaken_name: Mapped[Optional[str]] = mapped_column(String(64))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    type: Mapped[Optional[str]] = mapped_column(String(16))
+    rarity: Mapped[Optional[str]] = mapped_column(String(16))
+    icon: Mapped[Optional[str]] = mapped_column(String(128))
+    __table_args__ = (
+        CheckConstraint("type IN ('infantry','mage','marksman','cavalry','flying')", name="ck_hero_type"),
+    )
+
+
+class ArtifactRef(Base):
+    __tablename__ = "artifacts_ref"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    rarity: Mapped[Optional[str]] = mapped_column(String(16))
+    max_level: Mapped[int] = mapped_column(Integer, default=5)
+    icon: Mapped[Optional[str]] = mapped_column(String(128))
+
+
+class DecorationRef(Base):
+    __tablename__ = "decorations_ref"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    category: Mapped[Optional[str]] = mapped_column(String(16))
+    rarity: Mapped[Optional[str]] = mapped_column(String(16))
+    max_level: Mapped[int] = mapped_column(Integer, default=9)
+    icon: Mapped[Optional[str]] = mapped_column(String(128))
+    __table_args__ = (
+        CheckConstraint("category IN ('attack','balanced','defense','gathering','opportunist')", name="ck_deco_category"),
+    )
+
+
+class BehemothRef(Base):
+    __tablename__ = "behemoths_ref"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    icon: Mapped[Optional[str]] = mapped_column(String(128))
+
+
+class VipRef(Base):
+    __tablename__ = "vip_ref"
+    level: Mapped[int] = mapped_column(primary_key=True)
+    perks: Mapped[Optional[dict]] = mapped_column(JSON)
+
+
+class ResearchNodeRef(Base):
+    __tablename__ = "research_nodes_ref"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    tree: Mapped[Optional[str]] = mapped_column(String(16))
+    max_level: Mapped[Optional[int]] = mapped_column(Integer)
+    meta: Mapped[Optional[dict]] = mapped_column(JSON)
+    icon: Mapped[Optional[str]] = mapped_column(String(128))
+    __table_args__ = (
+        CheckConstraint("tree IN ('economy','military')", name="ck_research_tree"),
+    )
+
+
+class BuildingRef(Base):
+    __tablename__ = "buildings_ref"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    type: Mapped[Optional[str]] = mapped_column(String(16))
+    max_level: Mapped[Optional[int]] = mapped_column(Integer)
+    meta: Mapped[Optional[dict]] = mapped_column(JSON)
+    icon: Mapped[Optional[str]] = mapped_column(String(128))
+    __table_args__ = (
+        CheckConstraint("type IN ('economy','military','healing')", name="ck_building_type"),
+    )
+
+
+class MemberProfile(Base):
+    __tablename__ = "member_profiles"
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    gems: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    vip_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class MemberTroop(Base):
+    __tablename__ = "member_troops"
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    troop_type: Mapped[str] = mapped_column(String(16), primary_key=True)
+    tier: Mapped[int] = mapped_column(Integer, primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    __table_args__ = (
+        CheckConstraint("troop_type IN ('infantry','mage','marksman','cavalry','flying')", name="ck_troop_type"),
+        CheckConstraint("tier BETWEEN 1 AND 5", name="ck_troop_tier"),
+    )
+
+
+class MemberSpeedup(Base):
+    __tablename__ = "member_speedups"
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    days: Mapped[float] = mapped_column(Float, default=0, nullable=False)
+    __table_args__ = (
+        CheckConstraint("kind IN ('universal','training','building','research')", name="ck_speedup_kind"),
+    )
+
+
+class MemberHero(Base):
+    __tablename__ = "member_heroes"
+    awakened: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    hero_id: Mapped[int] = mapped_column(ForeignKey("heroes_ref.id"), primary_key=True)
+    skill1: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    skill2: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    skill3: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    skill4: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    stars: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+
+class MemberArtifact(Base):
+    __tablename__ = "member_artifacts"
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    artifact_id: Mapped[int] = mapped_column(ForeignKey("artifacts_ref.id"), primary_key=True)
+    level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    exemplar: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class WarpetRef(Base):
+    __tablename__ = "warpets_ref"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    pet_type: Mapped[Optional[str]] = mapped_column(String(16))
+    icon: Mapped[Optional[str]] = mapped_column(String(128))
+    __table_args__ = (
+        CheckConstraint("pet_type IN ('cavalry','magic','marksman','infantry','overall')", name="ck_warpet_type"),
+    )
+
+
+class WarpetSkillRef(Base):
+    __tablename__ = "warpet_skills_ref"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    pet_slug: Mapped[Optional[str]] = mapped_column(String(64))
+    attr_group: Mapped[Optional[str]] = mapped_column(String(16))
+    max_stars: Mapped[int] = mapped_column(Integer, default=3)
+    icon: Mapped[Optional[str]] = mapped_column(String(128))
+    __table_args__ = (
+        CheckConstraint("kind IN ('talent','generic')", name="ck_warpet_skill_kind"),
+    )
+
+
+class WarpetBuild(Base):
+    __tablename__ = "warpet_builds"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), nullable=False)
+    name: Mapped[Optional[str]] = mapped_column(String(64))
+    pet: Mapped[Optional[str]] = mapped_column(String(64))
+    attributes: Mapped[Optional[dict]] = mapped_column(JSON)
+    skills: Mapped[Optional[dict]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class MemberDecoration(Base):
+    __tablename__ = "member_decorations"
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    deco_id: Mapped[int] = mapped_column(ForeignKey("decorations_ref.id"), primary_key=True)
+    level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class Pairing(Base):
+    __tablename__ = "pairings"
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    slot: Mapped[int] = mapped_column(Integer, primary_key=True)
+    unit_type: Mapped[Optional[str]] = mapped_column(String(16))
+    main_hero_id: Mapped[Optional[int]] = mapped_column(ForeignKey("heroes_ref.id"))
+    deputy_hero_id: Mapped[Optional[int]] = mapped_column(ForeignKey("heroes_ref.id"))
+    warpet_build_id: Mapped[Optional[int]] = mapped_column(ForeignKey("warpet_builds.id", ondelete="SET NULL"))
+    artifact1_id: Mapped[Optional[int]] = mapped_column(ForeignKey("artifacts_ref.id"))
+    artifact2_id: Mapped[Optional[int]] = mapped_column(ForeignKey("artifacts_ref.id"))
+    __table_args__ = (
+        CheckConstraint("slot BETWEEN 1 AND 5", name="ck_pairing_slot"),
+        CheckConstraint("unit_type IS NULL OR unit_type IN ('cavalry','magic','marksman','infantry','overall')", name="ck_pairing_unit"),
+    )
+
+class ResearchAlloc(Base):
+    __tablename__ = "research_alloc"
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    faction: Mapped[str] = mapped_column(String(32), primary_key=True)
+    economy: Mapped[Optional[dict]] = mapped_column(JSON)
+    military: Mapped[Optional[dict]] = mapped_column(JSON)
+
+
+class BuildingAlloc(Base):
+    __tablename__ = "building_alloc"
+    character_id: Mapped[int] = mapped_column(ForeignKey("members.character_id", ondelete="CASCADE"), primary_key=True)
+    faction: Mapped[str] = mapped_column(String(32), primary_key=True)
+    levels: Mapped[Optional[dict]] = mapped_column(JSON)
+
+
+class WarpetRecommendedSkill(Base):
+    __tablename__ = "warpet_recommended_skills"
+    pet_slug: Mapped[str] = mapped_column(String(64), primary_key=True)
+    skill_slug: Mapped[str] = mapped_column(String(64), primary_key=True)
+    display_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+# ============================================================================
+# GAMEBOT (Call of Dragons bot inbox — see GAMEBOT-PROJET.md)
+# ============================================================================
+
+
+class GamebotCase(Base):
+    """One case dropped by the gamebot, awaiting owner validation.
+
+    `task` keeps the inbox shared across every future gamebot task. The
+    first task is `rally_burn` (a member burned by an enemy rally).
+    """
+
+    __tablename__ = "gamebot_cases"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    task: Mapped[str] = mapped_column(String(32), nullable=False, default="rally_burn")
+    case_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
+
+    character_id: Mapped[Optional[int]] = mapped_column(Integer)
+    target_name_raw: Mapped[Optional[str]] = mapped_column(String(128))
+    attacker_name_raw: Mapped[Optional[str]] = mapped_column(String(128))
+    attacker_coords: Mapped[Optional[str]] = mapped_column(String(32))
+    target_coords: Mapped[Optional[str]] = mapped_column(String(32))
+
+    detected_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    before_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    after_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+
+    outcome: Mapped[Optional[str]] = mapped_column(String(16))
+    power_before: Mapped[Optional[int]] = mapped_column(Integer)
+    power_after: Mapped[Optional[int]] = mapped_column(Integer)
+    merits_before: Mapped[Optional[int]] = mapped_column(Integer)
+    merits_after: Mapped[Optional[int]] = mapped_column(Integer)
+
+    confidence: Mapped[Optional[dict]] = mapped_column(JSON)
+    screenshot_before: Mapped[Optional[str]] = mapped_column(String(512))
+    screenshot_after: Mapped[Optional[str]] = mapped_column(String(512))
+    bot_version: Mapped[Optional[str]] = mapped_column(String(32))
+    bot_config_hash: Mapped[Optional[str]] = mapped_column(String(64))
+    payload: Mapped[Optional[dict]] = mapped_column(JSON)
+
+    burn_id: Mapped[Optional[int]] = mapped_column(Integer)
+    recompute_ok: Mapped[Optional[bool]] = mapped_column(Boolean)
+    received_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("case_key", name="uq_gamebot_case_key"),
+        Index("ix_gamebot_cases_status", "status"),
+    )
+
+
+class GamebotDecision(Base):
+    """Log of the owner's decision on a gamebot case (improvement loop)."""
+
+    __tablename__ = "gamebot_decisions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("gamebot_cases.id"), nullable=False)
+    decision: Mapped[str] = mapped_column(String(16), nullable=False)
+    reject_reason: Mapped[Optional[str]] = mapped_column(String(32))
+    values_bot: Mapped[Optional[dict]] = mapped_column(JSON)
+    values_final: Mapped[Optional[dict]] = mapped_column(JSON)
+    comment: Mapped[Optional[str]] = mapped_column(Text)
+    decided_by: Mapped[Optional[str]] = mapped_column(String(64))
+    decided_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        Index("ix_gamebot_decisions_case", "case_id"),
+    )

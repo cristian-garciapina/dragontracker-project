@@ -31,7 +31,7 @@ from typing import Optional
 from sqlalchemy import and_, delete, func, select
 from sqlalchemy.orm import Session
 
-from .models import Burn, SeasonFarmingWindow, Member, Score, Season, Setting, Snapshot, Stat
+from .models import Burn, CombatCredit, SeasonFarmingWindow, Member, Score, Season, Setting, Snapshot, Stat
 
 
 # ----------------------------------------------------------------------------
@@ -121,21 +121,38 @@ def _primary_role_from_stat(stat) -> Optional[str]:
 
 
 
-def _load_farming_deductions(session, season_id: int, start_snap_id: int) -> dict[int, int]:
-    """
-    For each character, sum of merit deltas across all farming windows of the season.
-    A window's delta = merits at upper-bound snapshot - merits at lower-bound snapshot.
-    Windows with no available upper-bound snapshot are silently skipped.
-    Returns {character_id: total_deduction}.
+def _boosted_merits(session, snapshot_id: int, inf_mult: float) -> dict[int, int]:
+    """Merits per character at a snapshot, infantry multiplier applied."""
+    return {
+        st.character_id: (st.merits_total or 0) + int((st.merits_infantry or 0) * (inf_mult - 1.0))
+        for st in session.execute(
+            select(Stat).where(Stat.snapshot_id == snapshot_id)
+        ).scalars()
+    }
+
+
+def _window_deltas(session, season_id: int, start_snap_id: int) -> dict[int, Optional[dict[int, int]]]:
+    """Boosted merit gain per character for each farming window of the season.
+
+    Returns {window_id: {character_id: delta}}. A window with no upper-bound
+    snapshot yet maps to None (pending: deducts nothing).
+    Deltas use boosted merits, so farmed infantry merits lose their bonus too.
+    Lower bound: last cumulative snapshot ending before the window starts.
+    Without one, the start snapshot is used only if it is itself a cumulative
+    point (starts on the season start date) ending before the window;
+    otherwise the lower bound is 0 (window opens with the season).
     """
     windows = session.execute(
         select(SeasonFarmingWindow)
         .where(SeasonFarmingWindow.season_id == season_id)
         .order_by(SeasonFarmingWindow.date_start)
     ).scalars().all()
-
     if not windows:
         return {}
+
+    inf_mult = float(_read_setting(session, "scoring.infantry_multiplier", 1.5))
+    season = session.get(Season, season_id)
+    start_snap = session.get(Snapshot, start_snap_id) if start_snap_id else None
 
     all_snaps = session.execute(
         select(Snapshot)
@@ -144,38 +161,42 @@ def _load_farming_deductions(session, season_id: int, start_snap_id: int) -> dic
         .order_by(Snapshot.date_end)
     ).scalars().all()
 
-    deductions: dict[int, int] = {}
-
+    out: dict[int, Optional[dict[int, int]]] = {}
     for w in windows:
-        # Upper bound: first snapshot with date_end >= w.date_end
-        upper = next((s for s in all_snaps if s.date_end >= w.date_end), None)
+        upper = next((snp for snp in all_snaps if snp.date_end >= w.date_end), None)
         if upper is None:
-            continue  # can't compute this window yet
-
-        # Lower bound: last snapshot with date_end < w.date_start
-        lower_candidates = [s for s in all_snaps if s.date_end < w.date_start]
-        lower = lower_candidates[-1] if lower_candidates else session.get(Snapshot, start_snap_id)
-        if lower is None:
+            out[w.id] = None
             continue
 
-        lower_stats = {
-            s.character_id: s.merits_total
-            for s in session.execute(
-                select(Stat).where(Stat.snapshot_id == lower.id)
-            ).scalars()
-        }
-        upper_stats = {
-            s.character_id: s.merits_total
-            for s in session.execute(
-                select(Stat).where(Stat.snapshot_id == upper.id)
-            ).scalars()
-        }
+        lower_candidates = [snp for snp in all_snaps if snp.date_end < w.date_start]
+        if lower_candidates:
+            lower_stats = _boosted_merits(session, lower_candidates[-1].id, inf_mult)
+        elif (
+            start_snap is not None
+            and season is not None
+            and start_snap.date_start == season.start_date
+            and start_snap.date_end < w.date_start
+        ):
+            lower_stats = _boosted_merits(session, start_snap.id, inf_mult)
+        else:
+            lower_stats = {}
 
-        for cid, upper_m in upper_stats.items():
-            delta = upper_m - lower_stats.get(cid, 0)
-            if delta > 0:
-                deductions[cid] = deductions.get(cid, 0) + delta
+        upper_stats = _boosted_merits(session, upper.id, inf_mult)
+        out[w.id] = {
+            cid: max(0, m - lower_stats.get(cid, 0)) for cid, m in upper_stats.items()
+        }
+    return out
 
+
+def _load_farming_deductions(session, season_id: int, start_snap_id: int) -> dict[int, int]:
+    """Per-character sum of boosted merit gains across active farming windows."""
+    deductions: dict[int, int] = {}
+    for deltas in _window_deltas(session, season_id, start_snap_id).values():
+        if not deltas:
+            continue
+        for cid, d in deltas.items():
+            if d > 0:
+                deductions[cid] = deductions.get(cid, 0) + d
     return deductions
 
 
@@ -194,6 +215,62 @@ def _load_burn_deductions(session, season_id: int) -> dict[int, int]:
         .group_by(Burn.character_id)
     ).all()
     return {int(cid): int(total or 0) for cid, total in rows}
+
+
+def _load_penalty_deductions(session, season_id: int) -> dict[int, int]:
+    """Sum of staff penalties per character, deducted from merits_effective.
+
+    A penalty with amount=NULL means "whole day": resolved to that day's
+    daily-snapshot merit total. Destroyed and reclassified-as-farming
+    penalties both deduct equally from M/P (only the chart colour differs).
+    Note: penalties are expected on war days; one landing inside a farming
+    window would double-count with the farming deduction (tolerated).
+    """
+    from .models import Penalty, Snapshot, Stat
+    rows = session.execute(
+        select(Penalty.character_id, Penalty.penalty_date, Penalty.amount)
+        .where(Penalty.season_id == season_id)
+    ).all()
+    out: dict[int, int] = {}
+    for cid, pdate, amt in rows:
+        if amt is None:
+            v = session.execute(
+                select(Stat.merits_total)
+                .join(Snapshot, Snapshot.id == Stat.snapshot_id)
+                .where(Stat.character_id == cid)
+                .where(Snapshot.season_id == season_id)
+                .where(Snapshot.date_start == Snapshot.date_end)
+                .where(Snapshot.date_end == pdate)
+            ).scalar()
+            amt = int(v or 0)
+        out[int(cid)] = out.get(int(cid), 0) + int(amt)
+    return out
+
+
+def _load_combat_credits(session, season_id: int, start_snap_id: int) -> dict[int, int]:
+    """Per-character sum of staff-declared war-merit credits.
+
+    Each credit is capped at what its window actually deducted from that
+    player (same deltas as _load_farming_deductions): it can only cancel part
+    of the deduction, and a pending window caps it to 0.
+    Returns {character_id: total_credit}.
+    """
+    credit_rows = session.execute(
+        select(CombatCredit).where(CombatCredit.season_id == season_id)
+    ).scalars().all()
+    if not credit_rows:
+        return {}
+
+    deltas_by_window = _window_deltas(session, season_id, start_snap_id)
+    credits: dict[int, int] = {}
+    for cr in credit_rows:
+        deltas = deltas_by_window.get(cr.window_id)
+        if not deltas:
+            continue
+        effective = min(cr.merits_credited, deltas.get(cr.character_id, 0))
+        if effective > 0:
+            credits[cr.character_id] = credits.get(cr.character_id, 0) + effective
+    return credits
 
 
 def recompute_scores_for_active_season(session: Session) -> dict:
@@ -243,6 +320,8 @@ def recompute_scores_for_active_season(session: Session) -> dict:
     # 3b) Load farming deductions for this season
     deductions = _load_farming_deductions(session, season.id, start_snap_id)
     burn_deductions = _load_burn_deductions(session, season.id)
+    credits = _load_combat_credits(session, season.id, start_snap_id)
+    penalty_deductions = _load_penalty_deductions(session, season.id)
 
     # 3c) Load infantry merits multiplier (compensates infantry's structural disadvantage)
     inf_mult = float(_read_setting(session, "scoring.infantry_multiplier", 1.5))
@@ -293,7 +372,9 @@ def recompute_scores_for_active_season(session: Session) -> dict:
         else:
             deduction = deductions.get(cid, 0)
             burn_ded = burn_deductions.get(cid, 0)
-            merits_eff = max(0, merits_boosted - deduction - burn_ded)
+            penalty_ded = penalty_deductions.get(cid, 0)
+            credit = credits.get(cid, 0)
+            merits_eff = max(0, merits_boosted - deduction - burn_ded - penalty_ded + credit)
             mp = (merits_eff / sp) * 100.0 if sp > 0 else 0.0
             grade = _grade_from_ratio(mp, thr)
             status = _status_from_grade(grade)
@@ -310,7 +391,8 @@ def recompute_scores_for_active_season(session: Session) -> dict:
                 merits_cumulative=merits,
                 merits_farmed_deduction=(deductions.get(cid, 0) if not is_farm else 0),
                 merits_burn_deduction=(burn_deductions.get(cid, 0) if not is_farm else 0),
-                merits_effective=(max(0, merits_boosted - deductions.get(cid, 0) - burn_deductions.get(cid, 0)) if not is_farm else merits),
+                merits_penalty_deduction=(penalty_deductions.get(cid, 0) if not is_farm else 0),
+                merits_effective=(max(0, merits_boosted - deductions.get(cid, 0) - burn_deductions.get(cid, 0) - penalty_deductions.get(cid, 0) + credits.get(cid, 0)) if not is_farm else merits),
                 deaths_t45=cum_stat.deaths_t45,
                 healing_t45=cum_stat.healing_t45,
                 mp_ratio=mp,

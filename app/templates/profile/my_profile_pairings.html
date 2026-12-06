@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Pairings · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .lg-card { border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-card); padding:0.9rem 1.1rem; margin-bottom:1rem; }
+  .lg-head { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:0.7rem; }
+  .lg-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.7rem 1rem; }
+  .lg-field label { display:block; font-size:0.68rem; color:var(--color-text-secondary); margin-bottom:0.22rem; }
+  .isel { position:relative; }
+  .isel .isel-native { position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+  .isel-btn { display:flex; align-items:center; gap:0.5rem; width:100%; text-align:left; padding:0.38rem 0.55rem; border:1px solid var(--color-border); border-radius:6px; background:var(--color-bg); color:var(--color-text-primary); font-family:var(--font-mono); font-size:0.8rem; cursor:pointer; }
+  .isel-btn:hover { border-color:var(--color-cyan); }
+  .isel-caret { margin-left:auto; color:var(--color-text-muted); font-size:0.7rem; }
+  .isel-ico { width:26px; height:26px; object-fit:cover; border-radius:5px; flex:0 0 auto; background:rgba(255,255,255,0.03); }
+  .isel-ico-empty { width:26px; height:26px; flex:0 0 auto; }
+  .isel-txt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .isel-panel { position:absolute; z-index:40; left:0; right:0; top:calc(100% + 4px); max-height:280px; overflow-y:auto; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:8px; box-shadow:0 10px 28px rgba(0,0,0,0.45); padding:0.3rem; }
+  .isel-srch { width:100%; margin-bottom:0.3rem; padding:0.35rem 0.55rem; border:1px solid var(--color-border); border-radius:6px; background:var(--color-bg); color:var(--color-text-primary); font-family:var(--font-mono); font-size:0.78rem; }
+  .isel-opt { display:flex; align-items:center; gap:0.5rem; padding:0.35rem 0.5rem; border-radius:6px; cursor:pointer; }
+  .isel-opt:hover { background:rgba(255,255,255,0.06); }
+  .lg-typesel { width:100%; }
+  @media (max-width:700px){ .lg-grid{ grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-10" data-page="my-profile-pairings">
+  <section class="mb-6">
+    <a href="/my-profile/edit" class="text-sm text-secondary hover:text-cyan-300">&larr; Fill my profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Pairings</h1>
+    <p class="text-secondary text-sm mt-1">Up to {{ max_legions }} legions (marches). Each: unit type + main hero (+ optional deputy, warpet, up to 2 artifacts). Leave a legion empty to skip it. Lists are built from what you own.</p>
+  </section>
+  {% if error %}<div role="alert" class="mb-4 p-3 border border-red-700 bg-red-900/30 text-red-200 text-sm rounded">{{ error }}</div>{% endif %}
+  {% if success %}<div role="status" class="mb-4 p-3 border border-green-700 bg-green-900/30 text-green-200 text-sm rounded">{{ success }}</div>{% endif %}
+  {% if not has_character %}
+  <div role="alert" class="mb-6 p-4 border border-amber-700 bg-amber-900/20 text-amber-100 rounded text-sm">
+    Your account isn't linked to a game character yet. Set it on your <a href="/profile" class="text-cyan underline">account page</a> first.
+  </div>
+  {% else %}
+  {% macro isel(name, options, selected, base, ext) -%}
+  <div class="isel">
+    <select name="{{ name }}" class="isel-native">
+      <option value="">&mdash; none &mdash;</option>
+      {% for o in options %}
+      <option value="{{ o.id }}" data-icon="{% if o.pet_slug is defined %}{% if o.pet_slug %}{{ base }}{{ o.pet_slug }}{{ ext }}{% endif %}{% else %}{{ base }}{{ o.slug }}{{ ext }}{% endif %}" {{ 'selected' if o.id == selected else '' }}>{{ o.name if o.name is defined else o.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {%- endmacro %}
+  <form method="post" action="/my-profile/pairings" id="pairings-form">
+    {% for lg in legions %}
+    <div class="lg-card">
+      <div class="lg-head">Legion {{ lg.slot }}</div>
+      <div class="lg-grid">
+        <div class="lg-field">
+          <label>Unit type</label>
+          <select name="l{{ lg.slot }}_type" class="field-input font-mono text-sm lg-typesel">
+            <option value="">&mdash; none &mdash;</option>
+            {% for ut in unit_types %}<option value="{{ ut }}" {{ 'selected' if ut == lg.type else '' }}>{{ unit_labels[ut] }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="lg-field"><label>Main hero</label>{{ isel('l' ~ lg.slot ~ '_main', heroes, lg.main, '/static/heroes/avatars/', '.webp') }}</div>
+        <div class="lg-field"><label>Deputy hero</label>{{ isel('l' ~ lg.slot ~ '_deputy', heroes, lg.deputy, '/static/heroes/avatars/', '.webp') }}</div>
+        <div class="lg-field"><label>Warpet</label>{{ isel('l' ~ lg.slot ~ '_warpet', builds, lg.warpet, '/static/warpets/', '.png') }}</div>
+        <div class="lg-field"><label>Artifact 1</label>{{ isel('l' ~ lg.slot ~ '_art1', artifacts, lg.art1, '/static/artifacts/', '.webp') }}</div>
+        <div class="lg-field"><label>Artifact 2</label>{{ isel('l' ~ lg.slot ~ '_art2', artifacts, lg.art2, '/static/artifacts/', '.webp') }}</div>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="flex justify-end gap-3 mt-6">
+      <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded transition-colors">Save pairings</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+<script src="/static/js/pairings.js"></script>
+{% endblock %}

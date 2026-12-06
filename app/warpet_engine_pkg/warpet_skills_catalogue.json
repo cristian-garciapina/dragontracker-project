@@ -1,0 +1,3650 @@
+{
+ "_source": "codfan /api/warpet/meta",
+ "_captured": "2026-10-17",
+ "_note": "Backbone numerique des 130 warpet skills (descriptions retirees, re-recuperables). Regle projet 17/10: codfan = source de verite. ATTENTION: values ARRONDIES cote meta; le serveur calcule en pleine precision -> pour exactitude, echantillonner /api/warpet/stats.",
+ "defaultSettings": {
+  "cycleDuration": 10,
+  "targets": 3,
+  "attackers": 2
+ },
+ "skills": [
+  {
+   "_id": 1,
+   "name": "Advanced Arrogance",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Berserk Faedrake",
+   "dependency": "Arrogance",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    2.9,
+    4.8,
+    8,
+    13.33
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 2,
+   "name": "Advanced Barbarism",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": "Shadow Manticore",
+   "dependency": "Barbarism",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    4,
+    7,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 3,
+   "name": "Advanced Chain Strike",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": "Chain Strike",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "values": [
+    7.2,
+    12,
+    20,
+    33.33
+   ],
+   "heals": true,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 4,
+   "name": "Advanced Coil",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Mossrock Aurochs",
+   "dependency": "Coil",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    4,
+    7,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 5,
+   "name": "Advanced Concentration",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Snowpeak Roc",
+   "dependency": "Concentration",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    1.4,
+    2.4,
+    4,
+    6.7
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 6,
+   "name": "Advanced Counterstrike",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": "Counterstrike",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "values": [
+    4,
+    7,
+    11,
+    18
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 7,
+   "name": "Advanced Exuberance",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Golden Roc",
+   "dependency": "Exuberance",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    4.3,
+    7.2,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 8,
+   "name": "Advanced Fierce Attack",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": "Fierce Attack",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.6667
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 9,
+   "name": "Advanced Firecage",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": "Flaming Manticore",
+   "dependency": "Firecage",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    6,
+    9,
+    16,
+    27
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 10,
+   "name": "Advanced Follow-Up",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": "Follow-Up",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "values": [
+    4.3,
+    7.2,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 11,
+   "name": "Advanced Gleaming Blade",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Blade Manticore",
+   "dependency": "Gleaming Blade",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    5,
+    6.7,
+    9,
+    15
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 12,
+   "name": "Advanced Icecore",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": "Ice Lizard",
+   "dependency": "Icecore",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    320,
+    250,
+    200,
+    150
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.33333333333333337,
+     0
+    ]
+   ]
+  },
+  {
+   "_id": 13,
+   "name": "Advanced Infection",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Venomous Lizard",
+   "dependency": "Infection",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.2,
+    2
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 14,
+   "name": "Advanced Moonrage",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Moonbear",
+   "dependency": "Moonrage",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    30,
+    50,
+    84,
+    140
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 15,
+   "name": "Advanced Outburst",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Auric Warhound",
+   "dependency": "Outburst",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    4,
+    7,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 16,
+   "name": "Advanced Painbloom",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": "Sapphire Faedrake",
+   "dependency": "Painbloom",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    320,
+    250,
+    200,
+    155
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.33333333333333326,
+     0
+    ]
+   ]
+  },
+  {
+   "_id": 17,
+   "name": "Advanced Puncture",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Barbed Manticore",
+   "dependency": "Puncture",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    4.3,
+    7.2,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 18,
+   "name": "Advanced Quickening",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Bruinbear",
+   "dependency": "Quickening",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    250,
+    200,
+    145,
+    97
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0.25,
+     0.20000000000000007,
+     0.16666666666666663
+    ]
+   ]
+  },
+  {
+   "_id": 19,
+   "name": "Advanced Ravage",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Night Roc",
+   "dependency": "Ravage",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    2.2,
+    3.6,
+    6,
+    10
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 20,
+   "name": "Advanced Shadow Hunter",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": "Shadow Faedrake",
+   "dependency": "Shadow Hunter",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    250,
+    150,
+    100,
+    75
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 21,
+   "name": "Advanced Soul Source",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": "Seraphic Faedrake",
+   "dependency": "Soul Source",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    4.3,
+    7.2,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 22,
+   "name": "Advanced Stone Aura",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Sand Lizard",
+   "dependency": "Stone Aura",
+   "type": "Overall",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    250,
+    200,
+    165,
+    135
+   ],
+   "heals": true,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0.16666666666666663,
+     0.19999999999999996,
+     0.25
+    ]
+   ]
+  },
+  {
+   "_id": 23,
+   "name": "Advanced Tempest",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": "Thunder Lizard",
+   "dependency": "Tempest",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    2.9,
+    4.8,
+    8,
+    13.33
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 24,
+   "name": "Angry Roar",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    485,
+    3124,
+    27300,
+    136500
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.6667
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 25,
+   "name": "Arrogance",
+   "attribute": "Agility",
+   "talent": true,
+   "petExclusive": "Berserk Faedrake",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    6,
+    9,
+    16,
+    26
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 26,
+   "name": "Barbarism",
+   "attribute": "Luck",
+   "talent": true,
+   "petExclusive": "Shadow Manticore",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    22,
+    36,
+    60,
+    100
+   ],
+   "heals": true,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 27,
+   "name": "Beast Mark",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    792,
+    3960
+   ],
+   "values": [
+    0.8,
+    1.3,
+    2.1,
+    3.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 28,
+   "name": "Blood for Blood",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    837,
+    4185
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.1,
+    1.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 29,
+   "name": "Blood Roar",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    648,
+    3844,
+    27300,
+    136500
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.6667
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 30,
+   "name": "Bristles",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    878,
+    4390
+   ],
+   "values": [
+    0.33,
+    0.54,
+    0.84,
+    1.335
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 31,
+   "name": "Chain Strike",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    187,
+    1411,
+    7195,
+    35975
+   ],
+   "values": [
+    4,
+    6,
+    10,
+    17
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 32,
+   "name": "Coil",
+   "attribute": "Strength",
+   "talent": true,
+   "petExclusive": "Mossrock Aurochs",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    2.5,
+    3.6,
+    6,
+    10
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack",
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 33,
+   "name": "Concentration",
+   "attribute": "Luck",
+   "talent": true,
+   "petExclusive": "Snowpeak Roc",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    22,
+    36,
+    60,
+    100
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 34,
+   "name": "Counterstrike",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    88,
+    1051,
+    7200,
+    36000
+   ],
+   "values": [
+    4,
+    7,
+    11,
+    18
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 35,
+   "name": "Dauntless",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Support",
+   "costs": [
+    60,
+    360,
+    1800,
+    9000
+   ],
+   "values": [
+    2.205,
+    3.66,
+    6,
+    10.005
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 36,
+   "name": "Determined Heart",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Support",
+   "costs": [
+    60,
+    360,
+    1800,
+    9000
+   ],
+   "values": [
+    2.205,
+    3.66,
+    6,
+    10.005
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 37,
+   "name": "Divine Blessing",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Support",
+   "costs": [
+    60,
+    373,
+    4902,
+    24510
+   ],
+   "values": [
+    2.205,
+    3.66,
+    6,
+    10.005
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 38,
+   "name": "Elemental Harmony",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    240,
+    1450,
+    14671,
+    73355
+   ],
+   "values": [
+    7.2,
+    12,
+    20,
+    33.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 39,
+   "name": "Eviscerate",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    752,
+    3760
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.1,
+    1.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 40,
+   "name": "Exuberance",
+   "attribute": "Agility",
+   "talent": true,
+   "petExclusive": "Golden Roc",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    35,
+    58,
+    96,
+    160
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage",
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 41,
+   "name": "Fatal Bite",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    960,
+    5357,
+    27266,
+    136330
+   ],
+   "values": [
+    7.2,
+    12,
+    20,
+    33.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 42,
+   "name": "Fierce Attack",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    126,
+    984,
+    6466,
+    32330
+   ],
+   "values": [
+    35,
+    58,
+    96,
+    160
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 43,
+   "name": "Firecage",
+   "attribute": "Intelligence",
+   "talent": true,
+   "petExclusive": "Flaming Manticore",
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    22,
+    36,
+    60,
+    100
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 44,
+   "name": "Follow-Up",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    177,
+    1356,
+    7200,
+    36000
+   ],
+   "values": [
+    5.4,
+    9,
+    15,
+    25
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 45,
+   "name": "Gentle Breeze",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    764,
+    3820
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.1,
+    1.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 46,
+   "name": "Gleaming Blade",
+   "attribute": "Agility",
+   "talent": true,
+   "petExclusive": "Blade Manticore",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    15,
+    25,
+    42,
+    70
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 47,
+   "name": "Great Care",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Support",
+   "costs": [
+    20,
+    120,
+    1339,
+    6695
+   ],
+   "values": [
+    17,
+    27,
+    42,
+    67
+   ],
+   "heals": true,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 48,
+   "name": "Heart Wall",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Support",
+   "costs": [
+    20,
+    120,
+    785,
+    3925
+   ],
+   "values": [
+    17,
+    27,
+    42,
+    67
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 49,
+   "name": "Hit Back",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    121,
+    715,
+    3575
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.1,
+    1.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 50,
+   "name": "Hit Weakness",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    897,
+    4485
+   ],
+   "values": [
+    0.8,
+    1.3,
+    2.1,
+    3.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 51,
+   "name": "Icecore",
+   "attribute": "Intelligence",
+   "talent": true,
+   "petExclusive": "Ice Lizard",
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    7,
+    12,
+    20,
+    33
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 52,
+   "name": "Infection",
+   "attribute": "Agility",
+   "talent": true,
+   "petExclusive": "Venomous Lizard",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    8,
+    13,
+    21,
+    35
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 53,
+   "name": "Intense Arrogance",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Berserk Faedrake",
+   "dependency": "Arrogance",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    557,
+    3926,
+    18412,
+    92060
+   ],
+   "values": [
+    250,
+    200,
+    150,
+    97
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": [
+    [
+     0.1428571428571428,
+     0.125,
+     0.11111111111111116
+    ],
+    [
+     0.1428571428571428,
+     0.125,
+     0.11111111111111105
+    ],
+    [
+     0.1428571428571428,
+     0.125,
+     0.11111111111111116
+    ],
+    [
+     0.1428571428571428,
+     0.125,
+     0.11111111111111105
+    ]
+   ]
+  },
+  {
+   "_id": 54,
+   "name": "Intense Barbarism",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Shadow Manticore",
+   "dependency": "Barbarism",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    960,
+    5771,
+    28000,
+    140000
+   ],
+   "values": [
+    7.6,
+    12.6,
+    21,
+    35
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 55,
+   "name": "Intense Chain Strike",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": "Chain Strike",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    96,
+    1411,
+    7195,
+    35975
+   ],
+   "values": [
+    18,
+    30,
+    50,
+    83
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 56,
+   "name": "Intense Coil",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": "Mossrock Aurochs",
+   "dependency": "Coil",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    756,
+    5742,
+    28000,
+    140000
+   ],
+   "values": [
+    1.5,
+    2.4,
+    4,
+    7
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 57,
+   "name": "Intense Concentration",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": "Snowpeak Roc",
+   "dependency": "Concentration",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    625,
+    5031,
+    17618,
+    88090
+   ],
+   "values": [
+    2.9,
+    4.8,
+    8,
+    13.33
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 58,
+   "name": "Intense Counterstrike",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": "Counterstrike",
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    60,
+    444,
+    3446,
+    17230
+   ],
+   "values": [
+    0.4,
+    0.6,
+    1,
+    1.66
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 59,
+   "name": "Intense Exuberance",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Golden Roc",
+   "dependency": "Exuberance",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    697,
+    4606,
+    16665,
+    83325
+   ],
+   "values": [
+    7,
+    12,
+    20,
+    33
+   ],
+   "heals": true,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 60,
+   "name": "Intense Fierce Attack",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": "Fierce Attack",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    67,
+    984,
+    6466,
+    32330
+   ],
+   "values": [
+    4.3,
+    7.2,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 61,
+   "name": "Intense Firecage",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": "Flaming Manticore",
+   "dependency": "Firecage",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    758,
+    4920,
+    24102,
+    120510
+   ],
+   "values": [
+    1,
+    1.6,
+    2.7,
+    4
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 62,
+   "name": "Intense Follow-Up",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": "Follow-Up",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    62,
+    1356,
+    7200,
+    36000
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.6667
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 63,
+   "name": "Intense Gleaming Blade",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Blade Manticore",
+   "dependency": "Gleaming Blade",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    717,
+    5800,
+    24009,
+    120045
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.6667
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 64,
+   "name": "Intense Icecore",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": "Ice Lizard",
+   "dependency": "Icecore",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    466,
+    2393,
+    9384,
+    46920
+   ],
+   "values": [
+    2.9,
+    4.8,
+    8,
+    13.33
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 65,
+   "name": "Intense Infection",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": "Venomous Lizard",
+   "dependency": "Infection",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    755,
+    5800,
+    28000,
+    140000
+   ],
+   "values": [
+    2.9,
+    4.8,
+    8,
+    13.33
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 66,
+   "name": "Intense Moonrage",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": "Moonbear",
+   "dependency": "Moonrage",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    985,
+    5683,
+    27249,
+    136245
+   ],
+   "values": [
+    5.4,
+    9,
+    15,
+    25
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 67,
+   "name": "Intense Outburst",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Auric Warhound",
+   "dependency": "Outburst",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    756,
+    5742,
+    28000,
+    140000
+   ],
+   "values": [
+    1.1,
+    1.8,
+    3,
+    5
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 68,
+   "name": "Intense Painbloom",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": "Sapphire Faedrake",
+   "dependency": "Painbloom",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    960,
+    5800,
+    26618,
+    133090
+   ],
+   "values": [
+    0.6,
+    1,
+    1.6,
+    2.7
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 69,
+   "name": "Intense Puncture",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": "Barbed Manticore",
+   "dependency": "Puncture",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    615,
+    4823,
+    22381,
+    111905
+   ],
+   "values": [
+    1.1,
+    1.8,
+    3,
+    5
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 70,
+   "name": "Intense Quickening",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": "Bruinbear",
+   "dependency": "Quickening",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    949,
+    5796,
+    27181,
+    135905
+   ],
+   "values": [
+    2.9,
+    4.8,
+    8,
+    13.33
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 71,
+   "name": "Intense Ravage",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": "Night Roc",
+   "dependency": "Ravage",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    650,
+    5246,
+    20826,
+    104130
+   ],
+   "values": [
+    2.9,
+    4.8,
+    8,
+    13.33
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 72,
+   "name": "Intense Shadow Hunter",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": "Shadow Faedrake",
+   "dependency": "Shadow Hunter",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    862,
+    5741,
+    27079,
+    135395
+   ],
+   "values": [
+    4.3,
+    7.2,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 73,
+   "name": "Intense Soul Source",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": "Seraphic Faedrake",
+   "dependency": "Soul Source",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    960,
+    5713,
+    27982,
+    139910
+   ],
+   "values": [
+    125,
+    94,
+    63,
+    40
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 74,
+   "name": "Intense Stone Aura",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": "Sand Lizard",
+   "dependency": "Stone Aura",
+   "type": "Overall",
+   "category": "Warpet",
+   "costs": [
+    680,
+    4140,
+    21957,
+    109785
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.6667
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 75,
+   "name": "Light's Guidance",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Magic",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    847,
+    4235
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.1,
+    1.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 76,
+   "name": "Magic Fortune",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    391,
+    2317,
+    22738,
+    113690
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.6667
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 77,
+   "name": "Magic Pulse",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Magic",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    828,
+    4140
+   ],
+   "values": [
+    0.8,
+    1.3,
+    2.1,
+    3.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 78,
+   "name": "Magic Spirits",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    699,
+    2971,
+    26601,
+    133005
+   ],
+   "values": [
+    7.2,
+    12,
+    20,
+    33.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 79,
+   "name": "Manic Might",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    666,
+    3330
+   ],
+   "values": [
+    0.33,
+    0.54,
+    0.84,
+    1.335
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 80,
+   "name": "Moonrage",
+   "attribute": "Strength",
+   "talent": true,
+   "petExclusive": "Moonbear",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    0.0043,
+    0.007,
+    0.012,
+    0.02
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage",
+    "heroCoverage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 81,
+   "name": "Outburst",
+   "attribute": "Agility",
+   "talent": true,
+   "petExclusive": "Auric Warhound",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    26,
+    44,
+    72,
+    120
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 82,
+   "name": "Outbursts of Rage",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    2127,
+    10635
+   ],
+   "values": [
+    7,
+    11,
+    17,
+    27
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 83,
+   "name": "Painbloom",
+   "attribute": "Intelligence",
+   "talent": true,
+   "petExclusive": "Sapphire Faedrake",
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    30,
+    50,
+    84,
+    140
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 84,
+   "name": "Poison Gland",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    1061,
+    5305
+   ],
+   "values": [
+    0.33,
+    0.54,
+    0.84,
+    1.335
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 85,
+   "name": "Puncture",
+   "attribute": "Luck",
+   "talent": true,
+   "petExclusive": "Barbed Manticore",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    22,
+    36,
+    60,
+    100
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage",
+    "heroCoverage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 86,
+   "name": "Pure Strength",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    774,
+    3870
+   ],
+   "values": [
+    0.8,
+    1.3,
+    2.2,
+    3.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 87,
+   "name": "Pursuit Predation",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    794,
+    3970
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.1,
+    1.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 88,
+   "name": "Quickening",
+   "attribute": "Strength",
+   "talent": true,
+   "petExclusive": "Bruinbear",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    5,
+    9,
+    15,
+    25
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack",
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 89,
+   "name": "Ravage",
+   "attribute": "Luck",
+   "talent": true,
+   "petExclusive": "Night Roc",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    13,
+    22,
+    36,
+    60
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 90,
+   "name": "Resonance",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    61,
+    695,
+    7200,
+    36000
+   ],
+   "values": [
+    2.205,
+    3.66,
+    6,
+    10.005
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 91,
+   "name": "Robust Body",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    800,
+    4000
+   ],
+   "values": [
+    0.33,
+    0.54,
+    0.84,
+    1.335
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 92,
+   "name": "Shadow Hunter",
+   "attribute": "Intelligence",
+   "talent": true,
+   "petExclusive": "Shadow Faedrake",
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    22,
+    36,
+    60,
+    100
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 93,
+   "name": "Shieldbreaker",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    990,
+    4950
+   ],
+   "values": [
+    0.33,
+    0.54,
+    0.84,
+    1.335
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 94,
+   "name": "Soul Source",
+   "attribute": "Intelligence",
+   "talent": true,
+   "petExclusive": "Seraphic Faedrake",
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    21,
+    35,
+    57,
+    95
+   ],
+   "heals": true,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 95,
+   "name": "Stone Aura",
+   "attribute": "Intelligence",
+   "talent": true,
+   "petExclusive": "Sand Lizard",
+   "dependency": null,
+   "type": "Overall",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    16,
+    27,
+    45,
+    75
+   ],
+   "heals": true,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 96,
+   "name": "Sudden Epiphany",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Magic",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    934,
+    4670
+   ],
+   "values": [
+    0.33,
+    0.54,
+    0.84,
+    1.335
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 97,
+   "name": "Swift Revenge",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    724,
+    3620
+   ],
+   "values": [
+    0.8,
+    1.3,
+    2.1,
+    3.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 98,
+   "name": "Tempest",
+   "attribute": "Intelligence",
+   "talent": true,
+   "petExclusive": "Thunder Lizard",
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    29,
+    48,
+    80,
+    133
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 99,
+   "name": "Terra Barrier",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    809,
+    4045
+   ],
+   "values": [
+    0.33,
+    0.54,
+    0.84,
+    1.335
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 100,
+   "name": "Timely Strike",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    883,
+    4415
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.1,
+    1.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 101,
+   "name": "Tooth and Claw",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    67,
+    784,
+    7200,
+    36000
+   ],
+   "values": [
+    2.205,
+    3.66,
+    6,
+    10.005
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 102,
+   "name": "Track and Hunt",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Physical",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    775,
+    3875
+   ],
+   "values": [
+    0.4,
+    0.7,
+    1.1,
+    1.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 103,
+   "name": "Tranquility",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Support",
+   "costs": [
+    61,
+    431,
+    4957,
+    24785
+   ],
+   "values": [
+    2.205,
+    3.66,
+    6,
+    10.005
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 104,
+   "name": "Wild Agility",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    782,
+    3910
+   ],
+   "values": [
+    0.33,
+    0.54,
+    0.84,
+    1.335
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 105,
+   "name": "Intense North Wind",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Windweasel",
+   "dependency": "North Wind",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    659,
+    4920,
+    25291,
+    126455
+   ],
+   "values": [
+    5,
+    8,
+    14,
+    24
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 106,
+   "name": "Advanced North Wind",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": "Windweasel",
+   "dependency": "North Wind",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    4,
+    6,
+    9,
+    15
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 107,
+   "name": "North Wind",
+   "attribute": "Luck",
+   "talent": true,
+   "petExclusive": "Windweasel",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    7,
+    11,
+    18,
+    30
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage",
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 108,
+   "name": "Intense Blowoff",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": "Brimstone Aurochs",
+   "dependency": "Blowoff",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    653,
+    5172,
+    24102,
+    120510
+   ],
+   "values": [
+    18,
+    30,
+    50,
+    83
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 109,
+   "name": "Advanced Blowoff",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Brimstone Aurochs",
+   "dependency": "Blowoff",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.6667
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 110,
+   "name": "Blowoff",
+   "attribute": "Strength",
+   "talent": true,
+   "petExclusive": "Brimstone Aurochs",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    9,
+    14,
+    24,
+    40
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack",
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 111,
+   "name": "Intense Good Fortune",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Bullionbeast",
+   "dependency": "Good Fortune",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    653,
+    5172,
+    24102,
+    120510
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.67
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 112,
+   "name": "Advanced Good Fortune",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Bullionbeast",
+   "dependency": "Good Fortune",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    2.88,
+    4.8,
+    8,
+    13.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 113,
+   "name": "Good Fortune",
+   "attribute": "Agility",
+   "talent": true,
+   "petExclusive": "Bullionbeast",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    18,
+    30,
+    50,
+    83
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage",
+    "heroCoverage",
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 114,
+   "name": "Interruption",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Warpet",
+   "costs": [
+    60,
+    360,
+    1800,
+    9000
+   ],
+   "values": [
+    0.8,
+    1.3,
+    2.2,
+    3.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 115,
+   "name": "Foxfire",
+   "attribute": "Intelligence",
+   "talent": true,
+   "petExclusive": "Magifox",
+   "dependency": null,
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    21,
+    36,
+    60,
+    100
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 116,
+   "name": "Advanced Foxfire",
+   "attribute": "Intelligence",
+   "talent": false,
+   "petExclusive": "Magifox",
+   "dependency": "Foxfire",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    5,
+    8.4,
+    14,
+    23.3
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 117,
+   "name": "Frost Armor",
+   "attribute": "Strength",
+   "talent": true,
+   "petExclusive": "Frostbear",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    0.9,
+    1.6,
+    2.6,
+    4.3
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 118,
+   "name": "Advanced Frost Armor",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Frostbear",
+   "dependency": "Frost Armor",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    1.4,
+    2.4,
+    4,
+    6.7
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 119,
+   "name": "Intense Frost Armor",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": "Frostbear",
+   "dependency": "Frost Armor",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    556,
+    3167,
+    10812,
+    54060
+   ],
+   "values": [
+    250,
+    200,
+    150,
+    107
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "counterattack",
+    "uptime"
+   ],
+   "attributeCliffGains": [
+    [
+     0.16666666666666663,
+     0.1428571428571428,
+     0.1250000000000001
+    ],
+    [
+     0.16666666666666674,
+     0.1428571428571428,
+     0.1250000000000001
+    ],
+    [
+     0.16666666666666663,
+     0.1428571428571428,
+     0.1250000000000001
+    ],
+    [
+     0.16666666666666663,
+     0.1428571428571428,
+     0.1250000000000001
+    ]
+   ]
+  },
+  {
+   "_id": 120,
+   "name": "Intense Foxfire",
+   "attribute": "Spirit",
+   "talent": false,
+   "petExclusive": "Magifox",
+   "dependency": "Foxfire",
+   "type": "Magic",
+   "category": "Warpet",
+   "costs": [
+    491,
+    3666,
+    18369,
+    91845
+   ],
+   "values": [
+    6,
+    10,
+    17,
+    28
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "rage"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 121,
+   "name": "Corrosion",
+   "attribute": "Luck",
+   "talent": true,
+   "petExclusive": "Toxisaur",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    22,
+    33,
+    56,
+    93
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 122,
+   "name": "Advanced Corrosion",
+   "attribute": "Strength",
+   "talent": false,
+   "petExclusive": "Toxisaur",
+   "dependency": "Corrosion",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    4,
+    7,
+    12,
+    20
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 123,
+   "name": "Intense Corrosion",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Toxisaur",
+   "dependency": "Corrosion",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    758,
+    4920,
+    24102,
+    120510
+   ],
+   "values": [
+    1.5,
+    2,
+    3,
+    5
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 124,
+   "name": "Mischief",
+   "attribute": "Agility",
+   "talent": true,
+   "petExclusive": "Blazehound",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    10,
+    16,
+    27,
+    45
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 125,
+   "name": "Advanced Mischief",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": "Blazehound",
+   "dependency": "Mischief",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    3.6,
+    6,
+    10,
+    16.667
+   ],
+   "heals": false,
+   "deals": true,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 126,
+   "name": "Intense Mischief",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Blazehound",
+   "dependency": "Mischief",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    758,
+    4920,
+    24102,
+    120510
+   ],
+   "values": [
+    7.2,
+    12,
+    20,
+    33.33
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 127,
+   "name": "Guardian Oath",
+   "attribute": "Luck",
+   "talent": false,
+   "petExclusive": null,
+   "dependency": null,
+   "type": "Overall",
+   "category": "Legion",
+   "costs": [
+    20,
+    120,
+    685,
+    3425
+   ],
+   "values": [
+    0.7,
+    1.1,
+    1.7,
+    2.7
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 128,
+   "name": "Friendship",
+   "attribute": "Strength",
+   "talent": true,
+   "petExclusive": "Stripebear",
+   "dependency": null,
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "values": [
+    0.165,
+    0.274,
+    0.457,
+    0.762
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 129,
+   "name": "Advanced Friendship",
+   "attribute": "Agility",
+   "talent": false,
+   "petExclusive": "Stripebear",
+   "dependency": "Friendship",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "values": [
+    250,
+    200,
+    150,
+    98
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [
+    "uptime"
+   ],
+   "attributeCliffGains": []
+  },
+  {
+   "_id": 130,
+   "name": "Intense Friendship",
+   "attribute": "Endurance",
+   "talent": false,
+   "petExclusive": "Stripebear",
+   "dependency": "Friendship",
+   "type": "Physical",
+   "category": "Warpet",
+   "costs": [
+    561,
+    5044,
+    10751,
+    53755
+   ],
+   "values": [
+    2.2,
+    3.6,
+    6,
+    10
+   ],
+   "heals": false,
+   "deals": false,
+   "modelGaps": [],
+   "attributeCliffGains": []
+  }
+ ]
+}

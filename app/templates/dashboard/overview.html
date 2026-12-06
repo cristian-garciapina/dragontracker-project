@@ -225,6 +225,10 @@
           <p class="text-[11px] text-secondary uppercase tracking-[0.12em] mb-3">Burn deducted</p>
           <p class="font-mono text-2xl text-orange-500" style="font-feature-settings: 'tnum' 1;">{{ stats.total_burn_short }}</p>
         </div>
+        <div class="stat-card" data-tone="burn">
+          <p class="text-[11px] text-secondary uppercase tracking-[0.12em] mb-3">Penalty deducted</p>
+          <p class="font-mono text-2xl" style="color:#F87171;">{{ stats.total_penalty_short }}</p>
+        </div>
       </div>
       <p class="text-xs text-muted mt-4">
         <span class="text-secondary">Mean net merits</span> <span class="font-mono text-primary">{{ stats.mean_merits_net_short }}</span>

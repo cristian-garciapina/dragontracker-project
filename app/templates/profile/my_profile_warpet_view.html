@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Warpet · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .wv-head { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+  .wv-ava { position:relative; width:84px; height:84px; border-radius:12px; overflow:hidden; flex:0 0 auto; background:var(--color-bg-card); border:1px solid var(--color-border); }
+  .wv-ava img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .wv-ava .fb { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:1.1rem; color:var(--color-text-muted); }
+  .wv-type { display:inline-block; font-size:0.62rem; letter-spacing:0.08em; text-transform:uppercase; font-family:var(--font-mono); border:1px solid var(--color-border); border-radius:3px; padding:0.05rem 0.35rem; color:var(--color-text-muted); margin-top:0.25rem; }
+  .wv-attrs { display:grid; grid-template-columns:repeat(3,1fr); gap:0.7rem; margin-bottom:1.6rem; }
+  .wv-attr { display:flex; align-items:center; gap:0.6rem; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg-card); padding:0.6rem 0.8rem; }
+  .wv-attr .ico { width:26px; height:26px; flex:0 0 auto; object-fit:contain; opacity:0.9; }
+  .wv-attr .k { font-size:0.6rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--color-text-muted); font-family:var(--font-mono); }
+  .wv-attr .v { font-family:var(--font-mono); font-size:1.1rem; color:var(--color-text-primary); line-height:1.1; }
+  .wv-skill { display:flex; align-items:center; gap:0.7rem; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg-card); padding:0.5rem 0.9rem; margin-bottom:0.45rem; }
+  .wv-skill .sico { width:34px; height:34px; flex:0 0 auto; object-fit:contain; border-radius:6px; }
+  .wv-skill .nm { flex:1; font-size:0.95rem; color:var(--color-text-primary); }
+  .wv-skill .st { font-family:var(--font-mono); color:var(--color-gold); letter-spacing:0.1em; }
+  .wv-sub { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-text-muted); margin:0 0 0.6rem; }
+  @media (max-width:640px){ .wv-attrs{ grid-template-columns:repeat(2,1fr); } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-10" data-page="my-profile-warpet-view">
+  <section class="mb-6">
+    <a href="/my-profile" class="text-sm text-secondary hover:text-cyan-300">&larr; Back to profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Warpet</h1>
+  </section>
+  {% if not pet %}
+  <p class="text-secondary text-sm">No warpet set yet.</p>
+  {% else %}
+  <div class="wv-head">
+    <div class="wv-ava"><span class="fb">{{ pet.name[:2]|upper }}</span>
+      <img src="/static/warpets/{{ pet.slug }}.png" alt="{{ pet.name }}" loading="lazy" data-img></div>
+    <div>
+      <div class="font-display text-2xl leading-tight">{{ pet.name }}</div>
+      {% if pet.pet_type %}<span class="wv-type">{{ pet.pet_type }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="wv-attrs">
+    {% for a in attr_order %}
+    <div class="wv-attr">
+      <img class="ico" src="/static/warpet-attributes/{{ a }}.png" alt="" loading="lazy" data-img>
+      <div><div class="k">{{ attr_labels[a] }}</div><div class="v">{{ attrs[a] }}</div></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% if skills %}
+  <p class="wv-sub">Skills</p>
+  {% for sk in skills %}
+  <div class="wv-skill">
+    <img class="sico" src="/static/warpet-skills/{{ sk.slug }}.png" alt="" loading="lazy" data-img>
+    <span class="nm">{{ sk.name }}</span>
+    <span class="st">{% for i in range(star_max) %}{{ '&#9733;'|safe if i < sk.stars else '&#9734;'|safe }}{% endfor %}</span>
+  </div>
+  {% endfor %}
+  {% endif %}
+  <p class="text-[0.7rem] text-muted text-center mt-6">Warpet icons © Farlight Games.</p>
+  {% endif %}
+</div>
+<script src="/static/js/warpet_view.js"></script>
+{% endblock %}

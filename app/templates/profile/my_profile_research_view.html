@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Research · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .rv-cat { border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-card); padding:1rem 1.1rem; margin-bottom:1rem; }
+  .rv-cat h2 { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:0.7rem; display:flex; justify-content:space-between; }
+  .rv-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0.5rem 1.3rem; }
+  .rv-row { display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; padding:0.15rem 0; }
+  .rv-row .rn { display:inline-flex; align-items:center; gap:0.5rem; min-width:0; }
+  .rv-row .rn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rv-row .lvl { font-family:var(--font-mono); color:var(--color-text-muted); flex:none; padding-left:0.6rem; }
+  .rv-row.maxed .lvl { color:var(--color-cyan); }
+  /* Tier band label */
+  .rv-tier { font-family:var(--font-mono); font-size:0.66rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-text-muted); margin:0.9rem 0 0.45rem; padding-left:0.55rem; border-left:3px solid var(--q,#4a5568); }
+  .rv-tier:first-of-type { margin-top:0.15rem; }
+  /* Rarity icon frame */
+  .q-ico { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; border:2px solid var(--q,#4a5568); background:color-mix(in srgb, var(--q,#4a5568) 14%, transparent); padding:2px; flex:none; }
+  .q-ico img { width:100%; height:100%; object-fit:contain; display:block; }
+  .q-t1{ --q:#9FB0C3; } .q-t2{ --q:#5BBF3A; } .q-t3{ --q:#8FB4E0; } .q-t4{ --q:#B9A3F2; } .q-t5{ --q:#DCB96E; }
+  @media (max-width:700px){ .rv-grid{ grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-10">
+  <section class="mb-6">
+    <a href="/my-profile" class="text-sm text-secondary hover:text-cyan-300">&larr; My Profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Research</h1>
+    {% if has_character %}<p class="text-secondary text-sm mt-1">{{ faction_label }}</p>{% endif %}
+    <a href="/my-profile/edit/research" class="inline-block mt-3 px-3 py-1 text-xs border border-cyan-700 bg-cyan-900/20 rounded text-cyan-200 hover:border-cyan-400">Edit &rarr;</a>
+  </section>
+  {% if not has_character %}
+  <div role="alert" class="mb-6 p-4 border border-amber-700 bg-amber-900/20 text-amber-100 rounded text-sm">Account not linked to a character.</div>
+  {% else %}
+  {% for t in trees %}
+  <div class="rv-cat">
+    <h2><span>{{ t.label }}</span><span>{{ t.maxed }}/{{ t.count }} maxed · {{ totals[t.tree].pct }}%</span></h2>
+    {% if t.groups %}
+    {% for g in t.groups %}
+    <div class="rv-tier q-{{ g.tier }}">{{ g.tier | upper }}</div>
+    <div class="rv-grid">
+      {% for r in g.rows %}
+      <div class="rv-row {{ 'maxed' if r.max_level and r.level >= r.max_level else '' }}">
+        <span class="rn"><span class="q-ico q-{{ r.quality }}"><img src="/static/research/{{ selected_faction }}/{{ r.slug }}.webp" alt="" loading="lazy"></span><span>{{ r.name }}</span></span>
+        <span class="lvl">{{ r.level }} / {{ r.max_level }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    {% else %}<p class="text-secondary text-sm">No nodes loaded.</p>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+<script src="/static/js/research_icons.js?v=2"></script>
+{% endblock %}

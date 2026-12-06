@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Warpet Calculator · {{ alliance.name }}{% endblock %}
+
+{% block head_extra %}
+<style>
+  .wp-wrap { max-width: 1000px; margin: 0 auto; }
+  .wp-grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .wp-grid { grid-template-columns: 1.1fr 0.9fr; } }
+  .wp-card {
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    border-radius: 3px; padding: 1.1rem 1.25rem;
+  }
+  .wp-card h2 { font-size: 0.95rem; letter-spacing: .04em; text-transform: uppercase;
+    margin: 0 0 .9rem; color: var(--color-cyan); }
+  .wp-field { margin-bottom: .75rem; }
+  .wp-field label { display:block; font-size:.78rem; opacity:.8; margin-bottom:.25rem; }
+  .wp-row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:.6rem; }
+  .wp-skills-row { display:grid; grid-template-columns: 1fr 90px; gap:.5rem; margin-bottom:.4rem; }
+  select, input[type=number] {
+    width:100%; padding:.45rem .5rem; border:1px solid var(--color-border);
+    background: rgba(0,0,0,.2); color: inherit; border-radius:3px; font-size:.9rem;
+  }
+  .wp-btn {
+    margin-top:.6rem; padding:.6rem 1.4rem; border:1px solid var(--color-cyan);
+    background: transparent; color: var(--color-cyan); border-radius:3px;
+    text-transform:uppercase; letter-spacing:.06em; font-size:.85rem; cursor:pointer;
+  }
+  .wp-btn:hover { background: var(--color-cyan); color:#000; }
+  .wp-dps { font-size:2.2rem; font-weight:700; color: var(--color-cyan); line-height:1; }
+  .wp-sub { font-size:.8rem; opacity:.75; margin-top:.3rem; }
+  .wp-meta { font-size:.82rem; opacity:.85; margin:.75rem 0; }
+  .wp-meta span { display:inline-block; margin-right:1rem; }
+  table.wp-tbl { width:100%; border-collapse:collapse; font-size:.82rem; margin-top:.6rem; }
+  table.wp-tbl th, table.wp-tbl td { text-align:left; padding:.35rem .4rem; border-bottom:1px solid var(--color-border); }
+  .wp-cov { font-size:.68rem; text-transform:uppercase; padding:.1rem .4rem; border-radius:2px; border:1px solid var(--color-border); }
+  .wp-cov.full { color:#7CFFB2; border-color:#2f6b47; }
+  .wp-cov.partial { color:#FFd27c; border-color:#6b562f; }
+  .wp-cov.gap { color:#ff8c8c; border-color:#6b2f2f; }
+  .wp-gaps { margin-top:.8rem; font-size:.78rem; }
+  .wp-gaps li { opacity:.85; }
+  .wp-err { color:#ff8c8c; border:1px solid #6b2f2f; padding:.6rem .8rem; border-radius:3px; margin-bottom:1rem; }
+  .wp-note { font-size:.72rem; opacity:.6; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wp-wrap">
+  <h1 style="margin-bottom:.3rem;">Warpet Calculator</h1>
+  <p class="wp-sub" style="margin-bottom:1.2rem;">
+    Reproduit le modèle codfan en local (moteur auto-hébergé). Saisis un warpet, ses attributs et son loadout.
+  </p>
+
+  {% if error %}<div class="wp-err">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/warpet-calc">
+    <div class="wp-grid">
+      <!-- COLONNE SAISIE -->
+      <div class="wp-card">
+        <h2>Build</h2>
+        <div class="wp-field">
+          <label>Warpet</label>
+          <select name="warpetName">
+            {% for w in warpets %}
+            <option value="{{ w }}" {% if form.warpetName == w %}selected{% endif %}>{{ w }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="wp-field">
+          <label>Attributs</label>
+          <div class="wp-row">
+            {% for a in attrs %}
+            <div>
+              <label style="opacity:.6;text-transform:capitalize;">{{ a[:3] }}</label>
+              <input type="number" step="1" name="attr_{{ a }}" value="{{ form.get('attr_' ~ a, '0') }}">
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="wp-field">
+          <label>Scénario</label>
+          <div class="wp-row">
+            <div><label style="opacity:.6;">Cycle (s)</label>
+              <input type="number" step="1" name="cycleDuration" value="{{ form.get('cycleDuration', '10') }}"></div>
+            <div><label style="opacity:.6;">Targets</label>
+              <input type="number" step="1" name="targets" value="{{ form.get('targets', '3') }}"></div>
+            <div><label style="opacity:.6;">Attackers</label>
+              <input type="number" step="1" name="attackers" value="{{ form.get('attackers', '2') }}"></div>
+          </div>
+        </div>
+
+        <div class="wp-field">
+          <label>Skills (jusqu'à 8)</label>
+          {% for i in skill_slots %}
+          <div class="wp-skills-row">
+            <select name="skill_id_{{ i }}">
+              <option value="">—</option>
+              {% for s in skills %}
+              <option value="{{ s.id }}" {% if form.get('skill_id_' ~ i)|string == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+              {% endfor %}
+            </select>
+            <select name="skill_rank_{{ i }}">
+              {% for r in [0,1,2,3] %}
+              <option value="{{ r }}" {% if form.get('skill_rank_' ~ i, '0')|string == r|string %}selected{% endif %}>r{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="wp-btn">Calculate</button>
+      </div>
+
+      <!-- COLONNE RESULTAT -->
+      <div class="wp-card">
+        <h2>Résultat</h2>
+        {% if result %}
+          <div class="wp-dps">{{ "%.2f"|format(result.dps) }} <span style="font-size:1rem;opacity:.7;">DPS</span></div>
+          <div class="wp-sub">damageFactor {{ "%.2f"|format(result.damageFactor) }}</div>
+          <div class="wp-meta">
+            <span>Pairing : {{ result.pairing.main }} + {{ result.pairing.deputy }}</span>
+            <span>heroHits {{ result.heroHits }}</span>
+            <span>rci {{ "%.3f"|format(result.rageCastInterval) }}</span>
+            <span>casts/cycle {{ "%.3f"|format(result.castsPerCycle) }}</span>
+          </div>
+          {% if result.buffNotes %}
+          <div class="wp-sub">Buffs : {{ result.buffNotes|join('; ') }}</div>
+          {% endif %}
+
+          <table class="wp-tbl">
+            <thead><tr><th>Skill</th><th>Couverture</th><th style="text-align:right;">damageFactor</th></tr></thead>
+            <tbody>
+              {% for d in result.damages %}
+              <tr>
+                <td>{{ d.name }}{% if d.note %}<div class="wp-note">{{ d.note }}</div>{% endif %}</td>
+                <td><span class="wp-cov {{ d.coverage }}">{{ d.coverage }}</span></td>
+                <td style="text-align:right;">{% if d.damageFactor is none %}—{% else %}{{ "%.2f"|format(d.damageFactor) }}{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+
+          {% if result.gaps %}
+          <div class="wp-gaps">
+            <strong>Trous signalés :</strong>
+            <ul>{% for g in result.gaps %}<li>{{ g.name }} (#{{ g.id }}) — {{ g.reason }}</li>{% endfor %}</ul>
+          </div>
+          {% endif %}
+        {% else %}
+          <p class="wp-sub">Remplis le build et clique sur <em>Calculate</em>.</p>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

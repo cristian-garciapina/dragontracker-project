@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}My Profile · {{ alliance.name }}{% endblock %}
+
+{% block head_extra %}
+<style>
+  .kpi-card {
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    padding: 1.1rem 1.25rem 0.9rem;
+    border-radius: 3px;
+    position: relative;
+  }
+  .kpi-card::before {
+    content: ""; position: absolute; left: 0; top: 0.6rem; bottom: 0.6rem;
+    width: 2px; background: var(--color-cyan);
+  }
+  .kpi-card.gold::before  { background: var(--color-gold); }
+  .kpi-card.muted::before { background: var(--color-ring); }
+  .kpi-card .lbl { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-text-muted); font-family: var(--font-mono); }
+  .kpi-card .val { font-family: var(--font-mono); font-size: 1.75rem; color: var(--color-text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 0.15rem; }
+  .kpi-card .sub { font-size: 0.7rem; color: var(--color-text-muted); margin-top: 0.3rem; }
+  .delta-up { color: #86EFAC; } .delta-down { color: #FCA5A5; }
+  .hero-sum { display:flex; flex-direction:column; gap:0.4rem; }
+  .hero-sum-row { display:grid; grid-template-columns:5.5rem 2.8rem 1fr 3.4rem; align-items:center; gap:0.75rem; }
+  .hero-sum-row .hs-label { font-size:0.82rem; color:var(--color-text-primary); }
+  .hero-sum-row .hs-count { font-size:0.76rem; color:var(--color-text-secondary); text-align:right; }
+  .hs-bar { height:6px; border-radius:3px; background:var(--color-ring); overflow:hidden; }
+  .hs-fill { display:block; height:100%; background:var(--color-cyan); border-radius:3px; }
+  .hs-max { font-size:0.72rem; color:var(--color-gold); text-align:right; }
+  .hs-label.hs-legendary { color:var(--color-gold); }
+  .hs-label.hs-epic { color:#C084FC; }
+  .active-deco { width:84px; text-align:center; }
+  .ad-ava { position:relative; width:72px; height:72px; margin:0 auto; border-radius:8px; overflow:hidden; background:var(--color-bg-card); border:2px solid var(--color-border); }
+  .ad-ava img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .ad-ava .fb { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:1rem; color:var(--color-text-muted); }
+  .ad-ava.legendary { border-color:var(--color-gold); }
+  .ad-ava.epic { border-color:#C084FC; }
+  .ad-name { font-size:0.72rem; color:var(--color-text-primary); margin-top:0.35rem; line-height:1.15; }
+  .ad-lvl { font-size:0.68rem; color:var(--color-text-muted); }
+  @media (max-width:640px){ .hero-sum-row{ grid-template-columns:4.5rem 1fr 3rem; } .hero-sum-row .hs-count{ display:none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-6 py-10" data-page="my-profile">
+
+  <section data-section="hero" class="mb-8 relative">
+    {% if has_character %}
+    <a href="/my-profile/edit"
+       class="absolute top-0 right-0 px-4 py-2 text-sm border border-edge rounded hover:border-cyan-400 hover:text-cyan-300 transition-colors">
+      Fill my profile
+    </a>
+    {% endif %}
+    <p class="text-xs tracking-[0.22em] uppercase text-muted font-mono mb-3">My Profile</p>
+    <h1 class="font-display text-4xl leading-tight mb-2">
+      {% if member %}{{ member.current_name }}{% else %}{{ user.username }}{% endif %}
+    </h1>
+    <p class="text-secondary text-sm flex items-center gap-3 flex-wrap">
+      {% if has_character %}
+        <span>ID <span class="font-mono text-primary">{{ user.character_id }}</span></span>
+        <span class="text-muted">·</span>
+        <span>Main role: <span class="text-primary font-mono">{{ role_label }}</span></span>
+        {% if member and member.in_alliance %}
+          <span class="text-muted">·</span>
+          <span class="text-gold text-xs uppercase tracking-wider">In alliance</span>
+        {% endif %}
+      {% else %}
+        <span>No character linked yet.</span>
+      {% endif %}
+    </p>
+  </section>
+
+  {% if not has_character %}
+  <div role="alert" class="mb-6 p-4 border border-amber-700 bg-amber-900/20 text-amber-100 rounded text-sm">
+    Your account isn't linked to a game character yet. Set it on your
+    <a href="/profile" class="text-cyan underline">account page</a> first.
+  </div>
+  {% endif %}
+
+  {% if has_character %}
+  <section data-section="overview" class="mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="kpi-card">
+        <p class="lbl">Current M/P%</p>
+        <p class="val">{{ current_mp }}</p>
+        <p class="sub">Grade {{ current_grade }}{% if current_season %} · {{ current_season }}{% endif %}</p>
+      </div>
+      <div class="kpi-card gold">
+        <p class="lbl">Previous M/P%</p>
+        <p class="val">{{ previous_mp }}</p>
+        <p class="sub">{% if not has_previous %}No previous season yet{% endif %}</p>
+      </div>
+      <div class="kpi-card muted">
+        <p class="lbl">Delta</p>
+        <p class="val {% if delta_dir == 'up' %}delta-up{% elif delta_dir == 'down' %}delta-down{% endif %}">{{ delta_fmt }}</p>
+        <p class="sub">{% if not has_previous %}Needs 2 seasons of data{% endif %}</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+      <div class="kpi-card">
+        <p class="lbl">Power</p>
+        <p class="val">{{ power_fmt }}</p>
+      </div>
+      <div class="kpi-card gold">
+        <p class="lbl">Merits</p>
+        <p class="val">{{ merits_fmt }}</p>
+      </div>
+      <div class="kpi-card muted">
+        <p class="lbl">Troops</p>
+        <p class="val">{{ total_troops_fmt }}</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="signet my-8"></div>
+
+  <section data-section="declared" class="border border-edge bg-card rounded p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-display text-2xl">Summary</h2>
+      <a href="/my-profile/edit" class="text-sm text-cyan hover:text-cyan-300">Edit →</a>
+    </div>
+
+    {% if not has_declared %}
+      <p class="text-secondary text-sm">Nothing filled in yet.
+        <a href="/my-profile/edit" class="text-cyan underline">Fill my profile</a>.</p>
+    {% else %}
+
+      <div class="flex flex-wrap gap-x-8 gap-y-2 mb-6 text-sm">
+        <div><span class="text-muted">VIP</span> <span class="font-mono text-gold">{{ vip_level }}</span></div>
+      </div>
+
+      {% if heroes_tracked %}
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-xs uppercase tracking-wider text-muted font-mono">Heroes</h3>
+        <a href="/my-profile/heroes" class="text-sm text-cyan hover:text-cyan-300">View all &rarr;</a>
+      </div>
+      <p class="text-xs text-secondary mb-3">{{ heroes_overall.filled }}/{{ heroes_overall.total }} filled &middot; {{ heroes_overall.maxed }} maxed &middot; {{ heroes_awakened }} awakened</p>
+      <div class="hero-sum mb-6">
+        {% for c in heroes_by_class %}
+        <div class="hero-sum-row">
+          <span class="hs-label">{{ c.label }}</span>
+          <span class="hs-count font-mono">{{ c.filled }}/{{ c.total }}</span>
+          <span class="hs-bar"><span class="hs-fill" style="width: {{ c.pct }}%"></span></span>
+          <span class="hs-max font-mono">{% if c.maxed %}{{ c.maxed }} max{% else %}<span class="text-muted">&mdash;</span>{% endif %}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if artifacts_tracked %}
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-xs uppercase tracking-wider text-muted font-mono">Artifacts</h3>
+        <a href="/my-profile/artifacts" class="text-sm text-cyan hover:text-cyan-300">View all &rarr;</a>
+      </div>
+      <p class="text-xs text-secondary mb-3">{{ artifacts_overall.filled }}/{{ artifacts_overall.total }} filled &middot; {{ artifacts_overall.exemplar }} exemplar</p>
+      <div class="hero-sum mb-6">
+        {% for c in artifacts_by_rarity %}
+        <div class="hero-sum-row">
+          <span class="hs-label">{{ c.label }}</span>
+          <span class="hs-count font-mono">{{ c.filled }}/{{ c.total }}</span>
+          <span class="hs-bar"><span class="hs-fill" style="width: {{ c.pct }}%"></span></span>
+          <span class="hs-max font-mono">{% if c.exemplar %}{{ c.exemplar }} ex{% else %}<span class="text-muted">&mdash;</span>{% endif %}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if decorations_tracked %}
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-xs uppercase tracking-wider text-muted font-mono">Decorations</h3>
+        <a href="/my-profile/decorations" class="text-sm text-cyan hover:text-cyan-300">View all &rarr;</a>
+      </div>
+      <p class="text-xs text-secondary mb-3">{{ decorations_overall.filled }}/{{ decorations_overall.total }} filled &middot; {{ decorations_active }}/{{ decorations_max_active }} active</p>
+      <div class="hero-sum mb-6">
+        {% for c in decorations_by_rarity %}
+        <div class="hero-sum-row">
+          <span class="hs-label hs-{{ c.key }}">{{ c.label }}</span>
+          <span class="hs-count font-mono">{{ c.filled }}/{{ c.total }}</span>
+          <span class="hs-bar"><span class="hs-fill" style="width: {{ c.pct }}%"></span></span>
+          <span class="hs-max font-mono">{% if c.active %}{{ c.active }} act{% else %}<span class="text-muted">&mdash;</span>{% endif %}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if warpet_sum %}
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-xs uppercase tracking-wider text-muted font-mono">Warpet</h3>
+        <a href="/my-profile/warpet" class="text-sm text-cyan hover:text-cyan-300">View all &rarr;</a>
+      </div>
+      <p class="text-sm text-primary mb-1">{{ warpet_sum.pet_name }}{% if warpet_sum.pet_type %} <span class="text-muted text-xs font-mono">&middot; {{ warpet_sum.pet_type }}</span>{% endif %}</p>
+      <p class="text-xs text-secondary font-mono mb-6">{{ warpet_sum.skills_count }} skills &middot; {{ warpet_sum.stars_total }}&#9733; &middot; {{ warpet_sum.attrs_set }}/6 attrs set</p>
+      {% endif %}
+
+      {% if pairings_sum %}
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-xs uppercase tracking-wider text-muted font-mono">Pairings</h3>
+        <a href="/my-profile/pairings" class="text-sm text-cyan hover:text-cyan-300">View all &rarr;</a>
+      </div>
+      <p class="text-xs text-secondary font-mono mb-6">{% for r in pairings_sum.rows %}{{ r.label }}{% if r.main %}: {{ r.main.name }}{% endif %}{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>
+      {% endif %}
+
+      {% if troops_filled %}
+      <h3 class="text-xs uppercase tracking-wider text-muted font-mono mb-2">Troops</h3>
+      <div class="mb-6">
+        {% for ty, row in troops_filled.items() %}
+        <div class="flex gap-4 py-1.5 border-t border-edge text-sm">
+          <span class="w-28 text-primary">{{ ty.capitalize() }}</span>
+          <span class="text-secondary font-mono">
+            {% for ti, c in row|dictsort(reverse=true) %}T{{ ti }} {{ "{:,}".format(c).replace(",", " ") }}{% if not loop.last %} · {% endif %}{% endfor %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if speedups_filled %}
+      <h3 class="text-xs uppercase tracking-wider text-muted font-mono mb-2">Speedups</h3>
+      <div class="space-y-1 text-sm">
+        {% for k, s in speedups_filled.items() %}
+        <div class="flex gap-4"><span class="w-28 text-primary">{{ k.capitalize() }}</span><span class="text-secondary font-mono">{{ s }}</span></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if research_sum %}
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-xs uppercase tracking-wider text-muted font-mono">Research</h3>
+        <a href="/my-profile/research" class="text-sm text-cyan hover:text-cyan-300">View all &rarr;</a>
+      </div>
+      <p class="text-xs text-secondary mb-3">{{ research_sum.maxed }}/{{ research_sum.count }} maxed &middot; {{ research_sum.faction_label }}</p>
+      <div class="hero-sum mb-6">
+        {% for t in research_sum.trees %}
+        <div class="hero-sum-row">
+          <span class="hs-label">{{ t.label }}</span>
+          <span class="hs-count font-mono">{{ t.filled }}/{{ t.total }}</span>
+          <span class="hs-bar"><span class="hs-fill" style="width: {{ t.pct }}%"></span></span>
+          <span class="hs-max font-mono">{% if t.maxed %}{{ t.maxed }} max{% else %}<span class="text-muted">&mdash;</span>{% endif %}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if buildings_sum %}
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-xs uppercase tracking-wider text-muted font-mono">Buildings</h3>
+        <a href="/my-profile/buildings" class="text-sm text-cyan hover:text-cyan-300">View all &rarr;</a>
+      </div>
+      <p class="text-xs text-secondary mb-3">{{ buildings_sum.maxed }}/{{ buildings_sum.count }} maxed &middot; {{ buildings_sum.pct }}% &middot; {{ buildings_sum.faction_label }}</p>
+      <div class="hero-sum mb-6">
+        {% for g in buildings_sum.groups %}
+        <div class="hero-sum-row">
+          <span class="hs-label">{{ g.label }}</span>
+          <span class="hs-count font-mono">{{ g.filled }}/{{ g.total }}</span>
+          <span class="hs-bar"><span class="hs-fill" style="width: {{ g.pct }}%"></span></span>
+          <span class="hs-max font-mono">{% if g.maxed %}{{ g.maxed }} max{% else %}<span class="text-muted">&mdash;</span>{% endif %}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    {% endif %}
+  </section>
+
+  {% if decorations_active_list %}
+  <section data-section="active-decos" class="mt-6 border border-edge bg-card rounded p-6">
+    <h2 class="font-display text-2xl mb-4">Active Decorations
+      <span class="text-sm text-muted font-mono">({{ decorations_active_list|length }}/{{ decorations_max_active }})</span></h2>
+    <div class="flex flex-wrap gap-5">
+      {% for d in decorations_active_list %}
+      <div class="active-deco">
+        <div class="ad-ava {{ d.rarity }}"><span class="fb">{{ d.name[:2]|upper }}</span>
+          <img src="/static/decorations/{{ d.slug }}.jpg" alt="{{ d.name }}" loading="lazy" data-img></div>
+        <div class="ad-name">{{ d.name }}</div>
+        <div class="ad-lvl font-mono">L{{ d.level }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% endif %}
+
+  <script src="/static/js/decorations_view.js"></script>
+</div>
+{% endblock %}

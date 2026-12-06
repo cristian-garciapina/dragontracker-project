@@ -31,7 +31,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .auth import get_db, require_user, require_staff
-from .models import Burn, Member, PlayerNote, Score, Season, Stat, User
+from .models import Burn, Member, Penalty, PlayerNote, Score, Season, Stat, User
 from .queries import get_player_event_history
 
 router = APIRouter(tags=["player"])
@@ -133,6 +133,16 @@ async def player_profile(
         burns_by_season.setdefault(b.season_id, []).append(b)
     burns_current_season = burns_by_season.get(active_season.id, []) if active_season else []
 
+    all_penalties = list(db.scalars(
+        select(Penalty)
+        .where(Penalty.character_id == character_id)
+        .order_by(Penalty.penalty_date.desc(), Penalty.recorded_at.desc())
+    ).all())
+    penalties_by_season = {}
+    for _p in all_penalties:
+        penalties_by_season.setdefault(_p.season_id, []).append(_p)
+    penalties_current_season = penalties_by_season.get(active_season.id, []) if active_season else []
+
     return templates.TemplateResponse(
         request=request,
         name="player/profile.html",
@@ -149,6 +159,8 @@ async def player_profile(
             "active_season": active_season,
             "burns_current_season": burns_current_season,
             "burns_by_season": burns_by_season,
+            "penalties_current_season": penalties_current_season,
+            "penalties_by_season": penalties_by_season,
             "event_history": get_player_event_history(db, character_id),
             "today_iso": datetime.utcnow().date().isoformat(),
             "prev_cid": _get_prev_next_cids(db, character_id)[0],
@@ -203,6 +215,7 @@ async def delete_note(
 @router.post("/player/{character_id}/burns")
 async def add_burn(
     character_id: int,
+    merits: str = Form(""),
     merits_before: str = Form(""),
     merits_after: str = Form(""),
     burn_date: str = Form(""),
@@ -231,10 +244,14 @@ async def add_burn(
             return None
 
     burn_date_val = (datetime.strptime(burn_date.strip(), "%Y-%m-%d").date() if burn_date.strip() else datetime.utcnow().date())
+    md = _to_int(merits)
     mb = _to_int(merits_before)
     ma = _to_int(merits_after)
-    # Fallback: pick closest cumulative snapshot before/after burn_date for this character
-    if mb is None or ma is None:
+    # Direct burned-merits amount is the source of truth when provided.
+    if md is not None:
+        mb, ma = 0, md
+    # Fallback: closest cumulative snapshot (only when no direct amount given)
+    if md is None and (mb is None or ma is None):
         from .models import Snapshot, Stat
         if mb is None:
             row = db.execute(
@@ -309,6 +326,130 @@ async def delete_burn(
             except Exception:
                 pass
     return RedirectResponse(url=f"/player/{character_id}#burns", status_code=303)
+
+
+@router.post("/player/{character_id}/penalties")
+async def add_penalty(
+    character_id: int,
+    penalty_date: str = Form(""),
+    amount: str = Form(""),
+    as_farming: str = Form(""),
+    notes: str = Form(""),
+    user: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+):
+    member = db.get(Member, character_id)
+    if member is None:
+        raise HTTPException(status_code=404, detail="Player not found")
+    active_season = db.scalar(select(Season).where(Season.is_active == True))
+    if active_season is None:
+        return RedirectResponse(url=f"/player/{character_id}#penalties", status_code=303)
+
+    def _to_int(v: str):
+        v = v.strip()
+        if not v:
+            return None
+        try:
+            return int(v.replace(" ", "").replace(",", ""))
+        except ValueError:
+            return None
+
+    pdate = (datetime.strptime(penalty_date.strip(), "%Y-%m-%d").date()
+             if penalty_date.strip() else datetime.utcnow().date())
+    amt = _to_int(amount)
+    today = datetime.utcnow().date()
+    # Option A: "whole day" (empty amount) only on an already-ingested day.
+    if amt is None and pdate >= today:
+        return RedirectResponse(url=f"/player/{character_id}?err=penalty_pending#penalties", status_code=303)
+    if amt is not None and amt <= 0:
+        return RedirectResponse(url=f"/player/{character_id}?err=penalty_amount#penalties", status_code=303)
+
+    penalty = Penalty(
+        character_id=character_id,
+        season_id=active_season.id,
+        penalty_date=pdate,
+        amount=amt,
+        as_farming=(as_farming.strip() != ""),
+        notes=(notes.strip()[:2000] or None),
+        recorded_by=user.username,
+        recorded_at=datetime.utcnow(),
+    )
+    db.add(penalty)
+    db.commit()
+    try:
+        from .scoring import recompute_scores_for_active_season
+        recompute_scores_for_active_season(db)
+        db.commit()
+    except Exception:
+        pass
+    return RedirectResponse(url=f"/player/{character_id}#penalties", status_code=303)
+
+
+@router.post("/player/{character_id}/penalties/{penalty_id}/edit")
+async def edit_penalty(
+    character_id: int,
+    penalty_id: int,
+    penalty_date: str = Form(""),
+    amount: str = Form(""),
+    as_farming: str = Form(""),
+    notes: str = Form(""),
+    user: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+):
+    penalty = db.get(Penalty, penalty_id)
+    if penalty is None or penalty.character_id != character_id:
+        return RedirectResponse(url=f"/player/{character_id}#penalties", status_code=303)
+
+    def _to_int(v: str):
+        v = v.strip()
+        if not v:
+            return None
+        try:
+            return int(v.replace(" ", "").replace(",", ""))
+        except ValueError:
+            return None
+
+    pdate = (datetime.strptime(penalty_date.strip(), "%Y-%m-%d").date()
+             if penalty_date.strip() else penalty.penalty_date)
+    amt = _to_int(amount)
+    today = datetime.utcnow().date()
+    if amt is None and pdate >= today:
+        return RedirectResponse(url=f"/player/{character_id}?err=penalty_pending#penalties", status_code=303)
+    if amt is not None and amt <= 0:
+        return RedirectResponse(url=f"/player/{character_id}?err=penalty_amount#penalties", status_code=303)
+
+    penalty.penalty_date = pdate
+    penalty.amount = amt
+    penalty.as_farming = (as_farming.strip() != "")
+    penalty.notes = (notes.strip()[:2000] or None)
+    db.commit()
+    try:
+        from .scoring import recompute_scores_for_active_season
+        recompute_scores_for_active_season(db)
+        db.commit()
+    except Exception:
+        pass
+    return RedirectResponse(url=f"/player/{character_id}#penalties", status_code=303)
+
+
+@router.post("/player/{character_id}/penalties/{penalty_id}/delete")
+async def delete_penalty(
+    character_id: int,
+    penalty_id: int,
+    user: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+):
+    penalty = db.get(Penalty, penalty_id)
+    if penalty is not None and penalty.character_id == character_id:
+        db.delete(penalty)
+        db.commit()
+        try:
+            from .scoring import recompute_scores_for_active_season
+            recompute_scores_for_active_season(db)
+            db.commit()
+        except Exception:
+            pass
+    return RedirectResponse(url=f"/player/{character_id}#penalties", status_code=303)
 
 
 @router.get("/player/{character_id}/daily-merits.json")

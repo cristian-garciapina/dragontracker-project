@@ -141,6 +141,9 @@ def get_dashboard_stats(db: Session, season_id: int, snapshot_id: int) -> dict:
     total_burn = db.scalar(
         base(func.sum(Score.merits_burn_deduction)).where(Score.is_farm_account == False)
     ) or 0
+    total_penalty = db.scalar(
+        base(func.sum(Score.merits_penalty_deduction)).where(Score.is_farm_account == False)
+    ) or 0
 
     net_merits = db.scalars(
         select(Score.merits_effective)
@@ -176,6 +179,8 @@ def get_dashboard_stats(db: Session, season_id: int, snapshot_id: int) -> dict:
         "total_farming_short": format_number_short(int(total_farming)),
         "total_burn": int(total_burn),
         "total_burn_short": format_number_short(int(total_burn)),
+        "total_penalty": int(total_penalty),
+        "total_penalty_short": format_number_short(int(total_penalty)),
         "median_merits_net": median_merits_net,
         "median_merits_net_short": format_number_short(median_merits_net),
         "mean_merits_net": mean_merits_net,
@@ -995,6 +1000,19 @@ def get_character_ids_burned_this_season(db: Session, season_id: int) -> dict[in
     return {char_id: count for char_id, count in rows}
 
 
+def get_character_ids_penalized_this_season(db: Session, season_id: int) -> dict[int, int]:
+    """Return {character_id: penalty_count} for the given season.
+    Used to render the penalty badge on Roster."""
+    from .models import Penalty
+    from sqlalchemy import func as _f
+    rows = db.execute(
+        select(Penalty.character_id, _f.count(Penalty.id))
+        .where(Penalty.season_id == season_id)
+        .group_by(Penalty.character_id)
+    ).all()
+    return {char_id: count for char_id, count in rows}
+
+
 def get_burns_for_character(db: Session, character_id: int, season_id: int | None = None) -> list:
     """Return burns for a character, optionally filtered by season."""
     from .models import Burn
@@ -1292,15 +1310,27 @@ def add_manual_participation(db, event_id: int, character_id: int,
 
 
 def get_player_daily_merits(session, character_id: int, season_id: int) -> list[dict]:
-    """Daily merit gains for a player, tagged with farming window membership and burn share."""
-    from .models import Burn, SeasonFarmingWindow, Snapshot, Stat
+    """Daily merit gains for a player, split into farming / war / burn.
+
+    A day inside a farming window counts as farming, EXCEPT the portion
+    covered by a staff-declared combat credit for that window, which is
+    reclassified as war effort. The credit is capped at what the window
+    actually removed for this player (same bound as
+    scoring._load_combat_credits), then spread across the window's days in
+    proportion to each day's merits. Burns are always deducted, on war days
+    and farming days alike, so a day can show all three colours.
+    """
+    from .models import Burn, Penalty, SeasonFarmingWindow, Snapshot, Stat, CombatCredit
     from sqlalchemy import func as _f
+
     windows = session.execute(
         select(SeasonFarmingWindow)
         .where(SeasonFarmingWindow.season_id == season_id)
     ).scalars().all()
-    def in_window(d):
-        return any(w.date_start <= d <= w.date_end for w in windows)
+
+    def window_of(d):
+        return next((w for w in windows if w.date_start <= d <= w.date_end), None)
+
     # Per-day burn total for this character
     burn_rows = session.execute(
         select(Burn.burn_date, _f.sum(Burn.merits_gained))
@@ -1310,6 +1340,18 @@ def get_player_daily_merits(session, character_id: int, season_id: int) -> list[
         .group_by(Burn.burn_date)
     ).all()
     burn_by_day = {d.isoformat(): int(total or 0) for d, total in burn_rows}
+
+    penalty_rows = session.execute(
+        select(Penalty.penalty_date, Penalty.amount, Penalty.as_farming)
+        .where(Penalty.character_id == character_id)
+        .where(Penalty.season_id == season_id)
+        .order_by(Penalty.penalty_date, Penalty.id)
+    ).all()
+    penalty_by_day = {}
+    for _pd, _pamt, _pfarm in penalty_rows:
+        penalty_by_day.setdefault(_pd.isoformat(), []).append((_pamt, bool(_pfarm)))
+
+    # Daily merit rows for this character
     rows = session.execute(
         select(Snapshot.date_end, Stat.merits_total)
         .join(Stat, Stat.snapshot_id == Snapshot.id)
@@ -1318,22 +1360,106 @@ def get_player_daily_merits(session, character_id: int, season_id: int) -> list[
         .where(Snapshot.date_start == Snapshot.date_end)
         .order_by(Snapshot.date_end)
     ).all()
+
+    # --- Combat credits: reclassify farming -> war inside windows ---
+    # Same capping logic as scoring._load_combat_credits, but kept per window
+    # so the effective credit can be spread across that window's farmed days.
+    credit_rows = session.execute(
+        select(CombatCredit)
+        .where(CombatCredit.season_id == season_id)
+        .where(CombatCredit.character_id == character_id)
+    ).scalars().all()
+
+    cum_snaps = session.execute(
+        select(Snapshot)
+        .where(Snapshot.season_id == season_id)
+        .where(Snapshot.date_start != Snapshot.date_end)
+        .order_by(Snapshot.date_end)
+    ).scalars().all()
+
+    def _merits_at(snap_id):
+        v = session.execute(
+            select(Stat.merits_total)
+            .where(Stat.snapshot_id == snap_id)
+            .where(Stat.character_id == character_id)
+        ).scalar()
+        return int(v or 0)
+
+    effective_credit_by_window: dict[int, int] = {}
+    for cr in credit_rows:
+        w = session.get(SeasonFarmingWindow, cr.window_id)
+        if w is None:
+            continue
+        upper = next((s for s in cum_snaps if s.date_end >= w.date_end), None)
+        if upper is None:
+            continue  # window not active yet -> deduction 0 -> credit capped to 0
+        lower_candidates = [s for s in cum_snaps if s.date_end < w.date_start]
+        lower_m = _merits_at(lower_candidates[-1].id) if lower_candidates else 0
+        window_deduction = max(0, _merits_at(upper.id) - lower_m)
+        effective = min(cr.merits_credited, window_deduction)
+        if effective > 0:
+            effective_credit_by_window[w.id] = (
+                effective_credit_by_window.get(w.id, 0) + effective
+            )
+
+    # Gross farming per window = sum of this player's daily merits inside it
+    gross_by_window: dict[int, int] = {}
+    for r in rows:
+        w = window_of(r.date_end)
+        if w is not None:
+            gross_by_window[w.id] = gross_by_window.get(w.id, 0) + int(r.merits_total or 0)
+
     out = []
     for r in rows:
         day = r.date_end.isoformat()
         total = int(r.merits_total or 0)
-        burn = min(burn_by_day.get(day, 0), total)  # cap at total
-        farming = total if in_window(r.date_end) else 0
-        # If a day is both a farming window and has a burn, farming takes precedence
-        # (unlikely in practice). Burn is deducted from war effort only.
-        war = max(0, total - farming - burn)
+        burn_day = burn_by_day.get(day, 0)
+        w = window_of(r.date_end)
+
+        if w is None:
+            # Outside any window: war effort, minus burn.
+            burn = min(burn_day, total)
+            war = total - burn
+            farming = 0
+        else:
+            # Inside a window: farming, minus the credited (war) share spread
+            # pro-rata over the window's farmed days, minus any burn.
+            credit = effective_credit_by_window.get(w.id, 0)
+            gross = gross_by_window.get(w.id, 0)
+            war = 0
+            if credit > 0 and gross > 0 and total > 0:
+                war = min(round(credit * total / gross), total)
+            burn = min(burn_day, total - war)
+            farming = total - war - burn
+
+        # --- Penalties: pull merits off war effort (destroyed=red, reclassified=farming) ---
+        pen_red = 0
+        pen_farm = 0
+        avail = war
+        for _pamt, _pfarm in penalty_by_day.get(day, []):
+            take = avail if _pamt is None else min(int(_pamt), avail)
+            if take <= 0:
+                continue
+            if _pfarm:
+                farming += take
+                pen_farm += take
+            else:
+                pen_red += take
+            avail -= take
+            if avail <= 0:
+                break
+        war = avail
+
         out.append({
             "date": day,
             "merits": total,
-            "in_farming_window": in_window(r.date_end),
+            "in_farming_window": w is not None,
             "burn_merits": burn,
             "farming_merits": farming,
             "war_merits": war,
+            "penalty_merits": pen_red,
+            "penalty_farming_merits": pen_farm,
+            "penalty_total_merits": pen_red + pen_farm,
         })
     return out
 

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Pairings · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .pv-card { border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-card); padding:0.9rem 1.1rem; margin-bottom:0.9rem; }
+  .pv-type { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-gold); margin-bottom:0.7rem; }
+  .pv-row { display:flex; flex-wrap:wrap; gap:1.1rem; }
+  .pv-slot { display:flex; flex-direction:column; align-items:center; text-align:center; gap:0.3rem; width:64px; }
+  .pv-slot .lbl { font-size:0.56rem; letter-spacing:0.05em; text-transform:uppercase; color:var(--color-text-muted); font-family:var(--font-mono); }
+  .pv-ava { width:48px; height:48px; border-radius:8px; overflow:hidden; background:var(--color-bg); border:1px solid var(--color-border); position:relative; }
+  .pv-ava img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .pv-ava .fb { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.6rem; color:var(--color-text-muted); }
+  .pv-nm { font-size:0.68rem; color:var(--color-text-primary); line-height:1.1; }
+  @media (max-width:640px){ .pv-row{ gap:0.7rem; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-10" data-page="my-profile-pairings-view">
+  <section class="mb-6">
+    <a href="/my-profile" class="text-sm text-secondary hover:text-cyan-300">&larr; Back to profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Pairings</h1>
+  </section>
+  {% if not rows %}
+  <p class="text-secondary text-sm">No pairings set yet.</p>
+  {% else %}
+  {% macro slot(label, name, img) -%}
+  <div class="pv-slot">
+    <span class="lbl">{{ label }}</span>
+    <div class="pv-ava">
+      {% if name %}<span class="fb">{{ name[:2]|upper }}</span>{% if img %}<img src="{{ img }}" alt="{{ name }}" loading="lazy" data-img>{% endif %}
+      {% else %}<span class="fb">&mdash;</span>{% endif %}
+    </div>
+    <span class="pv-nm">{{ name or '—' }}</span>
+  </div>
+  {%- endmacro %}
+  {% for r in rows %}
+  <div class="pv-card">
+    <div class="pv-type">{{ r.label }}{% if r.main %} &middot; {{ r.main.name }}{% endif %}</div>
+    <div class="pv-row">
+      {{ slot('Main', r.main.name if r.main else None, ('/static/heroes/avatars/' ~ r.main.slug ~ '.webp') if r.main else None) }}
+      {{ slot('Deputy', r.deputy.name if r.deputy else None, ('/static/heroes/avatars/' ~ r.deputy.slug ~ '.webp') if r.deputy else None) }}
+      {{ slot('Warpet', (r.warpet.pet_name or r.warpet.name) if r.warpet else None, ('/static/warpets/' ~ r.warpet.pet_slug ~ '.png') if (r.warpet and r.warpet.pet_slug) else None) }}
+      {% for a in r.artifacts %}{{ slot('Artifact', a.name, '/static/artifacts/' ~ a.slug ~ '.webp') }}{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  <p class="text-[0.7rem] text-muted text-center mt-4">Icons © Farlight Games.</p>
+  {% endif %}
+</div>
+<script src="/static/js/warpet_view.js"></script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Buildings · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .bv-cat { border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-card); padding:1rem 1.1rem; margin-bottom:1rem; }
+  .bv-cat h2 { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:0.7rem; }
+  .bv-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0.5rem 1.3rem; }
+  .bv-row { display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; padding:0.15rem 0; }
+  .bv-row .bn { display:inline-flex; align-items:center; gap:0.5rem; min-width:0; }
+  .bv-row .bn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bv-row .lvl { font-family:var(--font-mono); color:var(--color-text-muted); flex:none; padding-left:0.6rem; }
+  .bv-row.maxed .lvl { color:var(--color-cyan); }
+  /* Building icon frame (no rarity) */
+  .b-ico { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; border:2px solid var(--color-border); background:rgba(127,127,127,0.08); padding:2px; flex:none; }
+  .b-ico img { width:100%; height:100%; object-fit:contain; display:block; }
+  @media (max-width:700px){ .bv-grid{ grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-10">
+  <section class="mb-6">
+    <a href="/my-profile" class="text-sm text-secondary hover:text-cyan-300">&larr; My Profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Buildings</h1>
+    {% if has_character %}
+    <p class="text-secondary text-sm mt-1">{{ faction_label }} · {{ maxed }}/{{ count }} maxed · {{ pct }}% complete</p>
+    {% endif %}
+    <a href="/my-profile/edit/buildings" class="inline-block mt-3 px-3 py-1 text-xs border border-cyan-700 bg-cyan-900/20 rounded text-cyan-200 hover:border-cyan-400">Edit &rarr;</a>
+  </section>
+  {% if not has_character %}
+  <div role="alert" class="mb-6 p-4 border border-amber-700 bg-amber-900/20 text-amber-100 rounded text-sm">Account not linked to a character.</div>
+  {% else %}
+  {% for g in groups %}
+  <div class="bv-cat">
+    <h2>{{ g.label }}</h2>
+    <div class="bv-grid">
+      {% for r in g.rows %}
+      <div class="bv-row {{ 'maxed' if r.max_level and r.level >= r.max_level else '' }}">
+        <span class="bn"><span class="b-ico"><img src="/static/buildings/{{ selected_faction }}/{{ r.slug }}.webp" alt="" loading="lazy"></span><span>{{ r.name }}</span></span>
+        <span class="lvl">{{ r.level }} / {{ r.max_level }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+<script src="/static/js/buildings_icons.js?v=2"></script>
+{% endblock %}

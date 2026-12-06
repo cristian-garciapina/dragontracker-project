@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Decorations · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .dc-row { display:grid; grid-template-columns:minmax(150px,1.5fr) auto auto auto; gap:1rem; align-items:center; padding:0.8rem 1rem; border-top:1px solid var(--color-border); }
+  .dc-id { display:flex; align-items:center; gap:0.7rem; min-width:0; }
+  .dc-ava { position:relative; width:46px; height:46px; border-radius:6px; overflow:hidden; flex:0 0 auto; background:var(--color-bg-card); border:1px solid var(--color-border); }
+  .dc-ava img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .dc-ava .fb { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.78rem; color:var(--color-text-muted); }
+  .dc-ava.legendary { border-color:var(--color-gold); }
+  .dc-ava.epic { border-color:#C084FC; }
+  .dc-name { font-size:0.95rem; color:var(--color-text-primary); line-height:1.1; }
+  .dc-tag { display:inline-block; font-size:0.6rem; letter-spacing:0.06em; text-transform:uppercase; font-family:var(--font-mono); border:1px solid currentColor; border-radius:3px; padding:0.02rem 0.3rem; margin-top:0.2rem; }
+  .dc-tag.attack { color:#FCA5A5; } .dc-tag.defense { color:#60A5FA; } .dc-tag.gathering { color:#86EFAC; }
+  .dc-tag.opportunist { color:#C084FC; } .dc-tag.balanced { color:var(--color-text-muted); }
+  .stepper { display:flex; align-items:center; gap:0.3rem; }
+  .stepper button { width:22px; height:22px; display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border); border-radius:4px; color:var(--color-text-secondary); font-size:0.85rem; line-height:1; background:transparent; cursor:pointer; }
+  .stepper button:hover { border-color:var(--color-cyan); color:var(--color-cyan); }
+  .stepper .lvl { min-width:18px; text-align:center; font-family:var(--font-mono); font-size:0.9rem; color:var(--color-text-primary); }
+  .stepper .lvl.max { color:var(--color-gold); }
+  .stepper .sep { font-family:var(--font-mono); font-size:0.72rem; color:var(--color-text-muted); }
+  .act { display:flex; flex-direction:column; align-items:center; gap:0.2rem; width:62px; }
+  .act-lbl { font-size:0.58rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--color-text-muted); font-family:var(--font-mono); }
+  .act-dot { width:20px; height:20px; border-radius:50%; border:1px solid var(--color-border); background:transparent; cursor:pointer; display:block; }
+  .act-dot.on { background:var(--color-cyan); border-color:var(--color-cyan); }
+  .act-dot.disabled { opacity:0.3; cursor:not-allowed; }
+  .rowbtn { display:flex; gap:0.4rem; }
+  .rowbtn button { font-size:0.68rem; letter-spacing:0.04em; text-transform:uppercase; padding:0.3rem 0.55rem; border:1px solid var(--color-border); border-radius:5px; background:transparent; cursor:pointer; color:var(--color-text-secondary); }
+  .rowbtn .max:hover { border-color:var(--color-gold); color:var(--color-gold); }
+  .rowbtn .reset:hover { border-color:#FCA5A5; color:#FCA5A5; }
+  .grp-head { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--color-text-muted); padding:1.3rem 0 0.2rem; }
+  .grp-head.legendary { color:var(--color-gold); } .grp-head.epic { color:#C084FC; }
+  .savebar { position:sticky; bottom:0; z-index:20; background:linear-gradient(to top,var(--color-bg) 60%,transparent); padding:1rem 0 1.2rem; display:flex; justify-content:flex-end; gap:0.8rem; align-items:center; }
+  .act-count.full { color:#FCA5A5; }
+  @media (max-width:820px){ .dc-row{ grid-template-columns:1fr auto; gap:0.6rem; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-6 py-10" data-page="my-profile-decorations">
+  <section class="mb-6">
+    <a href="/my-profile/edit" class="text-sm text-secondary hover:text-cyan-300">&larr; Fill my profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Decorations</h1>
+    <p class="text-secondary text-sm mt-1">Set each decoration's level (0&ndash;9) and mark up to <strong>5 active</strong>.</p>
+  </section>
+  {% if error %}<div role="alert" class="mb-4 p-3 border border-red-700 bg-red-900/30 text-red-200 text-sm rounded">{{ error }}</div>{% endif %}
+  {% if success %}<div role="status" class="mb-4 p-3 border border-green-700 bg-green-900/30 text-green-200 text-sm rounded">{{ success }}</div>{% endif %}
+  {% if not has_character %}
+  <div role="alert" class="mb-6 p-4 border border-amber-700 bg-amber-900/20 text-amber-100 rounded text-sm">
+    Your account isn't linked to a game character yet. Set it on your <a href="/profile" class="text-cyan underline">account page</a> first.
+  </div>
+  {% else %}
+  <div class="flex flex-wrap items-center gap-4 mb-2">
+    <input id="deco-search" type="search" placeholder="Search decorations…" autocomplete="off" class="field-input font-mono text-sm flex-1 min-w-[180px]">
+    <label class="flex items-center gap-2 text-sm text-secondary select-none"><input id="hide-maxed" type="checkbox" class="accent-cyan-500"> Hide maxed</label>
+    <span class="text-xs text-muted font-mono"><span id="act-count" class="act-count">{{ active }}</span>/{{ max_active }} active</span>
+  </div>
+  <form method="post" action="/my-profile/decorations" id="decorations-form" data-max-active="{{ max_active }}">
+    {% for grp in groups %}
+    <div class="grp-head {{ grp.key }}">{{ grp.label }} ({{ grp.decos|length }})</div>
+    {% for d in grp.decos %}
+    <div class="dc-row" data-deco="{{ d.id }}" data-name="{{ d.name|lower }}" data-max="{{ d.max_level }}">
+      <div class="dc-id">
+        <div class="dc-ava {{ d.rarity }}"><span class="fb">{{ d.name[:2]|upper }}</span>
+          <img src="/static/decorations/{{ d.slug }}.jpg" alt="{{ d.name }}" loading="lazy" data-img></div>
+        <div style="min-width:0">
+          <div class="dc-name">{{ d.name }}</div>
+          {% if d.category %}<span class="dc-tag {{ d.category }}">{{ d.category }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="stepper">
+        <button type="button" data-step="-1" aria-label="Decrease level">&minus;</button>
+        <span class="lvl {{ 'max' if d.level == d.max_level and d.level > 0 else '' }}">{{ d.level }}</span>
+        <span class="sep">/{{ d.max_level }}</span>
+        <button type="button" data-step="1" aria-label="Increase level">+</button>
+        <input type="hidden" name="d{{ d.id }}_lvl" value="{{ d.level }}">
+      </div>
+      <div class="act" title="Active">
+        <span class="act-lbl">Active</span>
+        <button type="button" class="act-dot {{ 'on' if d.active else '' }}" data-act aria-label="Toggle active"></button>
+        <input type="hidden" name="d{{ d.id }}_active" value="1" {{ '' if d.active else 'disabled' }}>
+      </div>
+      <div class="rowbtn">
+        <button type="button" class="max">Max</button>
+        <button type="button" class="reset">Reset</button>
+      </div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+    <div class="savebar">
+      <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded transition-colors">Save decorations</button>
+    </div>
+  </form>
+  <p class="text-[0.7rem] text-muted text-center mt-4">Decoration icons © Farlight Games.</p>
+  {% endif %}
+</div>
+<script src="/static/js/decorations.js"></script>
+{% endblock %}

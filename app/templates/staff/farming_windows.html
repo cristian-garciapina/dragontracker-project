@@ -51,37 +51,95 @@
     <div class="space-y-3">
       {% for row in rows %}
         {% set w = row.w %}
-        <div class="rounded border border-slate-700 bg-slate-900/40 p-4 flex items-start justify-between gap-4">
-          <div class="flex-1">
-            <div class="flex items-center gap-3 mb-2">
-              <span class="font-mono text-white">{{ w.date_start }} → {{ w.date_end }}</span>
-              {% if row.upper_ok and row.lower_ok %}
-                <span class="text-xs px-2 py-0.5 rounded bg-emerald-900/40 text-emerald-300 border border-emerald-700/50">active</span>
-              {% elif not row.upper_ok %}
-                <span class="text-xs px-2 py-0.5 rounded bg-amber-900/40 text-amber-300 border border-amber-700/50">pending — no snapshot ≥ {{ w.date_end }}</span>
-              {% else %}
-                <span class="text-xs px-2 py-0.5 rounded bg-amber-900/40 text-amber-300 border border-amber-700/50">pending — no snapshot &lt; {{ w.date_start }}</span>
-              {% endif %}
-            </div>
-            {% if w.reason %}
-              <p class="text-sm text-slate-300 mb-1">{{ w.reason }}</p>
-            {% endif %}
-            <p class="text-xs text-slate-500">
-              Bounds: {{ row.lower_date or '—' }} / {{ row.upper_date or '—' }}
-              · declared by {{ w.created_by or 'unknown' }}
-              · {{ w.created_at.strftime('%Y-%m-%d %H:%M') if w.created_at else '' }}
-            </p>
-          </div>
-          <div>
-            <form id="del-{{ w.id }}" method="post" action="/staff/farming-windows/{{ w.id }}/delete" style="display:contents"></form>
-            <button type="button" class="btn-ghost text-red-300 hover:text-red-200" data-dlg-open="confirm-{{ w.id }}">Delete</button>
-            <dialog id="confirm-{{ w.id }}" class="rounded-lg border border-slate-700 bg-slate-900 p-6 text-slate-200 backdrop:bg-black/60">
-              <p class="mb-4">Delete this farming window? Scores will be recomputed.</p>
-              <div class="flex justify-end gap-2">
-                <button type="button" class="btn-ghost" data-dlg-close="confirm-{{ w.id }}">Cancel</button>
-                <button type="submit" form="del-{{ w.id }}" class="btn-primary bg-red-700 hover:bg-red-600">Delete</button>
+        <div class="rounded border border-slate-700 bg-slate-900/40 p-4">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-2">
+                <span class="font-mono text-white">{{ w.date_start }} → {{ w.date_end }}</span>
+                {% if row.upper_ok and row.lower_ok %}
+                  <span class="text-xs px-2 py-0.5 rounded bg-emerald-900/40 text-emerald-300 border border-emerald-700/50">active</span>
+                {% elif not row.upper_ok %}
+                  <span class="text-xs px-2 py-0.5 rounded bg-amber-900/40 text-amber-300 border border-amber-700/50">pending — no snapshot ≥ {{ w.date_end }}</span>
+                {% else %}
+                  <span class="text-xs px-2 py-0.5 rounded bg-amber-900/40 text-amber-300 border border-amber-700/50">pending — no snapshot &lt; {{ w.date_start }}</span>
+                {% endif %}
               </div>
-            </dialog>
+              {% if w.reason %}
+                <p class="text-sm text-slate-300 mb-1">{{ w.reason }}</p>
+              {% endif %}
+              <p class="text-xs text-slate-500">
+                Bounds: {{ row.lower_date or '—' }} / {{ row.upper_date or '—' }}
+                · declared by {{ w.created_by or 'unknown' }}
+                · {{ w.created_at.strftime('%Y-%m-%d %H:%M') if w.created_at else '' }}
+              </p>
+            </div>
+            <div>
+              <form id="del-{{ w.id }}" method="post" action="/staff/farming-windows/{{ w.id }}/delete" style="display:contents"></form>
+              <button type="button" class="btn-ghost text-red-300 hover:text-red-200" data-dlg-open="confirm-{{ w.id }}">Delete</button>
+              <dialog id="confirm-{{ w.id }}" class="rounded-lg border border-slate-700 bg-slate-900 p-6 text-slate-200 backdrop:bg-black/60">
+                <p class="mb-4">Delete this farming window? Scores will be recomputed.</p>
+                <div class="flex justify-end gap-2">
+                  <button type="button" class="btn-ghost" data-dlg-close="confirm-{{ w.id }}">Cancel</button>
+                  <button type="submit" form="del-{{ w.id }}" class="btn-primary bg-red-700 hover:bg-red-600">Delete</button>
+                </div>
+              </dialog>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-800">
+            <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
+              <span class="text-xs uppercase tracking-wider text-cyan-400">Combat credits{% if row.credits %} · {{ row.credits|length }} player{{ 's' if row.credits|length != 1 else '' }}{% endif %}</span>
+              <span class="text-xs text-slate-500">War merits restored to fighters · each capped at what this window removed</span>
+            </div>
+
+            {% if row.credits %}
+              <div class="space-y-2 mb-3">
+                {% for c in row.credits %}
+                  <div class="flex items-start justify-between gap-3 text-sm bg-slate-900/40 rounded px-3 py-2">
+                    <div class="flex-1">
+                      <span class="font-mono text-xs text-slate-500 mr-1">{{ loop.index }}.</span>
+                      <span class="text-white">{{ c.name }}</span>
+                      <span class="font-mono text-xs text-slate-500">#{{ c.character_id }}</span>
+                      <span class="font-mono text-cyan-300">+{{ c.merits_credited }}</span>
+                      <p class="text-xs text-slate-400 mt-0.5">{{ c.reason }}</p>
+                      <p class="text-xs text-slate-600">by {{ c.created_by or 'unknown' }} · {{ c.created_at.strftime('%Y-%m-%d %H:%M') if c.created_at else '' }}</p>
+                    </div>
+                    <form id="cc-del-{{ c.id }}" method="post" action="/staff/farming-windows/credits/{{ c.id }}/delete" style="display:contents"></form>
+                    <button type="button" class="btn-ghost text-red-300 hover:text-red-200 text-xs" data-dlg-open="cc-confirm-{{ c.id }}">Remove</button>
+                    <dialog id="cc-confirm-{{ c.id }}" class="rounded-lg border border-slate-700 bg-slate-900 p-6 text-slate-200 backdrop:bg-black/60">
+                      <p class="mb-4">Remove this combat credit? Scores will be recomputed.</p>
+                      <div class="flex justify-end gap-2">
+                        <button type="button" class="btn-ghost" data-dlg-close="cc-confirm-{{ c.id }}">Cancel</button>
+                        <button type="submit" form="cc-del-{{ c.id }}" class="btn-primary bg-red-700 hover:bg-red-600">Remove</button>
+                      </div>
+                    </dialog>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <form method="post" action="/staff/farming-windows/{{ w.id }}/credits/new" class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+              <div class="md:col-span-4">
+                <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Player</label>
+                <select name="character_id" required class="field-input w-full">
+                  <option value="">Select a player…</option>
+                  {% for m in members %}
+                    <option value="{{ m.character_id }}">{{ m.current_name }} (#{{ m.character_id }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">War merits</label>
+                <input type="number" name="merits" min="1" required class="field-input w-full" placeholder="e.g. 120000">
+              </div>
+              <div class="md:col-span-4">
+                <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Reason (required)</label>
+                <input type="text" name="reason" required class="field-input w-full" placeholder="source of the figure (rally log, screenshots…)">
+              </div>
+              <div class="md:col-span-2">
+                <button type="submit" class="btn-primary w-full">Add credit</button>
+              </div>
+            </form>
           </div>
         </div>
       {% endfor %}

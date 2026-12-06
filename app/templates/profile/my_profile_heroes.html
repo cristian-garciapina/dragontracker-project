@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Heroes · {{ alliance.name }}{% endblock %}
+
+{% block head_extra %}
+<style>
+  .hero-row { display:grid; grid-template-columns: minmax(150px,1.3fr) auto auto auto; gap:1rem;
+              align-items:center; padding:0.85rem 1rem; border-top:1px solid var(--color-border); }
+  .hero-id  { display:flex; align-items:center; gap:0.7rem; min-width:0; }
+  .ava { position:relative; width:46px; height:46px; border-radius:6px; overflow:hidden; flex:0 0 auto;
+         background:var(--color-bg-card); border:1px solid var(--color-border); }
+  .ava img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .ava.legendary { border-color:var(--color-gold); }
+  .ava.epic { border-color:#C084FC; }
+  .ava.elite { border-color:#60A5FA; }
+  .ava .fb { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+             font-family:var(--font-mono); font-size:0.8rem; color:var(--color-text-muted); }
+  .hero-name { font-size:0.95rem; color:var(--color-text-primary); line-height:1.1; }
+  .hero-title{ font-size:0.72rem; color:var(--color-text-muted); }
+  .skill-grid{ display:flex; gap:0.55rem; }
+  .skill { display:flex; flex-direction:column; align-items:center; gap:0.25rem; width:52px; }
+  .skill-ic { position:relative; width:34px; height:34px; border-radius:5px; overflow:hidden;
+              background:var(--color-bg-card); border:1px solid var(--color-border); }
+  .skill-ic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .skill-ic.max { border-color:var(--color-gold); box-shadow:0 0 0 1px var(--color-gold) inset; }
+  .stepper { display:flex; align-items:center; gap:0.15rem; }
+  .stepper button { width:18px; height:18px; display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--color-border); border-radius:4px; color:var(--color-text-secondary);
+    font-size:0.75rem; line-height:1; background:transparent; cursor:pointer; }
+  .stepper button:hover { border-color:var(--color-cyan); color:var(--color-cyan); }
+  .stepper .lvl { width:16px; text-align:center; font-family:var(--font-mono); font-size:0.8rem;
+                  color:var(--color-text-primary); }
+  .awaken { display:flex; flex-direction:column; align-items:center; gap:0.25rem; width:52px; }
+  .awaken .dash { color:var(--color-text-muted); font-size:0.8rem; }
+  .awk-dot { width:18px; height:18px; border-radius:50%; border:1px solid var(--color-border);
+             background:transparent; cursor:pointer; display:block; }
+  .awk-dot:disabled { opacity:0.35; cursor:not-allowed; }
+  .awk-dot.on { background:var(--color-gold); border-color:var(--color-gold); }
+  .stars { display:flex; gap:0.1rem; }
+  .star { background:none; border:none; cursor:pointer; font-size:1rem; line-height:1;
+          color:var(--color-ring); padding:0; }
+  .star.on { color:var(--color-gold); }
+  .rowbtn { display:flex; gap:0.4rem; }
+  .rowbtn button { font-size:0.68rem; letter-spacing:0.04em; text-transform:uppercase;
+    padding:0.3rem 0.55rem; border:1px solid var(--color-border); border-radius:5px;
+    background:transparent; cursor:pointer; color:var(--color-text-secondary); }
+  .rowbtn .max:hover  { border-color:var(--color-gold); color:var(--color-gold); }
+  .rowbtn .reset:hover{ border-color:#FCA5A5; color:#FCA5A5; }
+  .grp-head { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.18em;
+              text-transform:uppercase; color:var(--color-text-muted); padding:1.3rem 0 0.2rem; }
+  .savebar { position:sticky; bottom:0; z-index:20; background:linear-gradient(to top,var(--color-bg) 60%,transparent);
+             padding:1rem 0 1.2rem; display:flex; justify-content:flex-end; gap:0.8rem; align-items:center; }
+  @media (max-width: 820px){
+    .hero-row{ grid-template-columns:1fr; gap:0.6rem; }
+    .skill-grid{ flex-wrap:wrap; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-6 py-10" data-page="my-profile-heroes">
+
+  <section class="mb-6">
+    <a href="/my-profile/edit" class="text-sm text-secondary hover:text-cyan-300">← Fill my profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Heroes</h1>
+    <p class="text-secondary text-sm mt-1">
+      Set each hero's 4 skill levels (0–5), stars, and awakening. Use <strong>Max</strong> to fill one instantly.
+    </p>
+  </section>
+
+  {% if error %}
+  <div role="alert" class="mb-4 p-3 border border-red-700 bg-red-900/30 text-red-200 text-sm rounded">{{ error }}</div>
+  {% endif %}
+  {% if success %}
+  <div role="status" class="mb-4 p-3 border border-green-700 bg-green-900/30 text-green-200 text-sm rounded">{{ success }}</div>
+  {% endif %}
+
+  {% if not has_character %}
+  <div role="alert" class="mb-6 p-4 border border-amber-700 bg-amber-900/20 text-amber-100 rounded text-sm">
+    Your account isn't linked to a game character yet. Set it on your
+    <a href="/profile" class="text-cyan underline">account page</a> first.
+  </div>
+  {% else %}
+
+  <div class="flex flex-wrap items-center gap-4 mb-2">
+    <input id="hero-search" type="search" placeholder="Search heroes…" autocomplete="off"
+           class="field-input font-mono text-sm flex-1 min-w-[180px]">
+    <label class="flex items-center gap-2 text-sm text-secondary select-none">
+      <input id="hide-maxed" type="checkbox" class="accent-cyan-500"> Hide maxed heroes
+    </label>
+    <span class="text-xs text-muted font-mono">{{ tracked }} tracked · {{ awakened_count }} awakened</span>
+  </div>
+
+  <form method="post" action="/my-profile/heroes" id="heroes-form">
+    {% for grp in groups %}
+    <div class="grp-head" data-group="{{ grp.key }}">{{ grp.label }} ({{ grp.heroes|length }})</div>
+    {% for h in grp.heroes %}
+    <div class="hero-row" data-hero="{{ h.id }}" data-name="{{ (h.name ~ ' ' ~ h.title)|lower }}"
+         data-awaken="{{ 1 if h.has_awaken else 0 }}">
+      <div class="hero-id">
+        <div class="ava {{ h.rarity }}">
+          <span class="fb">{{ h.name[:2]|upper }}</span>
+          <img src="/static/heroes/avatars/{{ h.slug }}.webp" alt="{{ h.name }}" loading="lazy">
+        </div>
+        <div style="min-width:0">
+          <div class="hero-name">{{ h.name }}</div>
+          <div class="hero-title">{{ h.title }}</div>
+        </div>
+      </div>
+
+      <div class="skill-grid">
+        {% for sk in h.skills %}
+        <div class="skill">
+          <div class="skill-ic" data-ic>
+            <img src="/static/heroes/skills/{{ h.slug }}_{{ loop.index }}.webp" alt="{{ sk.name }}" title="{{ sk.name }}"
+                 loading="lazy">
+          </div>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Decrease {{ sk.name }}">−</button>
+            <span class="lvl">{{ h.levels[loop.index0] }}</span>
+            <button type="button" data-step="1" aria-label="Increase {{ sk.name }}">+</button>
+            <input type="hidden" name="h{{ h.id }}_s{{ loop.index }}" value="{{ h.levels[loop.index0] }}">
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="awaken" title="Awakening">
+        {% if h.has_awaken %}
+        <div class="skill-ic">
+          <img src="/static/heroes/skills/{{ h.slug }}_5.webp" alt="{{ h.awaken.name }}"
+               title="{{ h.awaken.name }}" loading="lazy">
+        </div>
+        <button type="button" class="awk-dot {{ 'on' if h.awakened else '' }}" data-awk
+                aria-label="Awaken {{ h.name }}"></button>
+        <input type="hidden" name="h{{ h.id }}_awk" value="{{ 1 if h.awakened else '' }}" {{ '' if h.awakened else 'disabled' }}>
+        {% else %}
+        <span class="dash">—</span>
+        {% endif %}
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
+        <div class="stars" role="radiogroup" aria-label="Star rank">
+          {% for s in range(1,7) %}
+          <button type="button" class="star {{ 'on' if h.stars >= s else '' }}" data-star="{{ s }}"
+                  aria-label="{{ s }} star">★</button>
+          {% endfor %}
+          <input type="hidden" name="h{{ h.id }}_stars" value="{{ h.stars }}">
+        </div>
+        <div class="rowbtn">
+          <button type="button" class="max">Max</button>
+          <button type="button" class="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+
+    <div class="savebar">
+      <span id="dirty" class="text-xs text-muted font-mono"></span>
+      <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded transition-colors">
+        Save heroes
+      </button>
+    </div>
+  </form>
+
+  <p class="text-[0.7rem] text-muted text-center mt-4">Hero art &amp; skill icons © Farlight Games.</p>
+  {% endif %}
+</div>
+
+<script src="/static/js/heroes.js"></script>
+{% endblock %}

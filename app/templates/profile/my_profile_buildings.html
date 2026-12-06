@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Buildings · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .bld-cat { border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-card); padding:1rem 1.1rem; margin-bottom:1rem; }
+  .bld-cat h2 { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:0.8rem; display:flex; justify-content:space-between; }
+  .bld-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0.55rem 1.3rem; }
+  .bld-row { display:flex; align-items:center; gap:0.6rem; }
+  .bld-row .bld-name { flex:1 1 auto; font-size:0.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bld-row input { width:4.5rem; text-align:center; padding:0.3rem 0.4rem; border:1px solid var(--color-border); border-radius:6px; background:var(--color-bg); color:var(--color-text-primary); font-family:var(--font-mono); }
+  .bld-row .bld-max { font-size:0.7rem; color:var(--color-text-muted); font-family:var(--font-mono); width:3rem; }
+  /* Building icon frame (no rarity) */
+  .b-ico { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:9px; border:2px solid var(--color-border); background:rgba(127,127,127,0.08); padding:3px; flex:none; }
+  .b-ico img { width:100%; height:100%; object-fit:contain; display:block; }
+  @media (max-width:700px){ .bld-grid{ grid-template-columns:1fr; } }
+</style>
+<script src="/static/js/my_profile_buildings.js" defer></script>
+{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-10" data-page="my-profile-buildings">
+  <section class="mb-6">
+    <a href="/my-profile/edit" class="text-sm text-secondary hover:text-cyan-300">&larr; Fill my profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Buildings</h1>
+    <p class="text-secondary text-sm mt-1">Your city building levels (0–25). Names follow your faction. Saved once, read by the calculators later.</p>
+  </section>
+  {% if error %}<div role="alert" class="mb-4 p-3 border border-red-700 bg-red-900/30 text-red-200 text-sm rounded">{{ error }}</div>{% endif %}
+  {% if success %}<div role="status" class="mb-4 p-3 border border-green-700 bg-green-900/30 text-green-200 text-sm rounded">{{ success }}</div>{% endif %}
+  {% if not has_character %}
+  <div role="alert" class="mb-6 p-4 border border-amber-700 bg-amber-900/20 text-amber-100 rounded text-sm">
+    Your account isn't linked to a game character yet. Set it on your <a href="/profile" class="text-cyan underline">account page</a> first.
+  </div>
+  {% else %}
+  <form method="post" action="/my-profile/buildings">
+    <div class="flex items-center gap-3 mb-5">
+      <label for="faction" class="text-sm text-secondary">Faction</label>
+      <select id="faction" name="faction" class="px-3 py-1.5 border border-edge rounded bg-card text-sm">
+        {% for f, label in factions %}
+        <option value="{{ f }}" {{ 'selected' if f == selected_faction else '' }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="button" id="maxall" class="ml-auto px-3 py-1 text-xs border border-edge rounded hover:border-cyan-400 hover:text-cyan-300">Max all</button>
+      <button type="button" id="clearall" class="px-3 py-1 text-xs border border-edge rounded hover:border-cyan-400 hover:text-cyan-300">Clear</button>
+    </div>
+    {% for g in groups %}
+    <div class="bld-cat">
+      <h2><span>{{ g.label }}</span><span>{{ g.rows|length }}</span></h2>
+      <div class="bld-grid">
+        {% for r in g.rows %}
+        <div class="bld-row">
+          <span class="b-ico"><img src="/static/buildings/{{ selected_faction }}/{{ r.slug }}.webp" alt="" loading="lazy"></span>
+          <span class="bld-name"
+                data-name-league_of_order="{{ r.names.league_of_order or r.default_name }}"
+                data-name-springwardens="{{ r.names.springwardens or r.default_name }}"
+                data-name-wilderburg="{{ r.names.wilderburg or r.default_name }}">{{ r.name }}</span>
+          <input type="number" name="b_{{ r.slug }}" value="{{ r.level }}" min="0" max="{{ r.max_level }}" data-max="{{ r.max_level }}" inputmode="numeric">
+          <span class="bld-max">/ {{ r.max_level }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <div class="mt-6 flex items-center gap-4">
+      <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded font-medium">Save buildings</button>
+      <a href="/my-profile/buildings" class="text-sm text-secondary hover:text-cyan-300">View &rarr;</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+<script src="/static/js/buildings_icons.js?v=2"></script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Artifacts · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .av-row { display:grid; grid-template-columns:minmax(150px,1.6fr) auto auto; gap:1rem;
+            align-items:center; padding:0.8rem 1rem; border-top:1px solid var(--color-border); }
+  .av-id { display:flex; align-items:center; gap:0.7rem; min-width:0; }
+  .av-ava { position:relative; width:46px; height:46px; border-radius:6px; overflow:hidden; flex:0 0 auto;
+            background:var(--color-bg-card); border:1px solid var(--color-border); }
+  .av-ava img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .av-ava .fb { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+                font-family:var(--font-mono); font-size:0.78rem; color:var(--color-text-muted); }
+  .av-ava.legendary { border-color:var(--color-gold); }
+  .av-ava.epic { border-color:#C084FC; }
+  .av-ava.elite { border-color:#60A5FA; }
+  .av-ava.uncommon { border-color:#86EFAC; }
+  .av-name { font-size:0.95rem; color:var(--color-text-primary); line-height:1.1; }
+  .av-badge { font-family:var(--font-mono); font-size:0.58rem; letter-spacing:0.08em; text-transform:uppercase;
+              color:var(--color-gold); border:1px solid var(--color-gold); border-radius:3px; padding:0.03rem 0.3rem; margin-left:0.4rem; }
+  .av-rar { font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; font-family:var(--font-mono); color:var(--color-text-muted); }
+  .av-rar.legendary { color:var(--color-gold); }
+  .av-lvl { font-family:var(--font-mono); font-size:0.95rem; color:var(--color-text-primary); text-align:right; }
+  .av-lvl.max { color:var(--color-gold); }
+  .av-lvl .sep { color:var(--color-text-muted); font-size:0.75rem; }
+  .av-ex { font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.08em; text-transform:uppercase;
+           text-align:right; color:var(--color-gold); }
+  .av-ex .off { color:var(--color-text-muted); }
+  .av-grp { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase;
+            color:var(--color-text-muted); padding:1.3rem 0 0.2rem; }
+  @media (max-width:640px){ .av-row{ grid-template-columns:1fr auto; } .av-ex{ display:none; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-6 py-10" data-page="artifacts-view">
+  <section class="mb-6">
+    <a href="/my-profile" class="text-sm text-secondary hover:text-cyan-300">&larr; Back to profile</a>
+    <div class="flex items-center justify-between mt-2">
+      <h1 class="font-display text-4xl leading-tight">Artifacts</h1>
+      {% if has_character %}
+      <a href="/my-profile/edit/artifacts" class="px-4 py-2 text-sm border border-edge rounded hover:border-cyan-400 hover:text-cyan-300 transition-colors">Edit artifacts</a>
+      {% endif %}
+    </div>
+    <p class="text-secondary text-sm mt-1">{{ tracked }} tracked &middot; {{ exemplars }} exemplar</p>
+  </section>
+
+  {% if not groups %}
+  <p class="text-secondary text-sm">No artifacts filled in yet.
+    <a href="/my-profile/edit/artifacts" class="text-cyan underline">Fill them in</a>.</p>
+  {% else %}
+  {% for grp in groups %}
+  <div class="av-grp">{{ grp.label }} ({{ grp.artifacts|length }})</div>
+  {% for a in grp.artifacts %}
+  <div class="av-row">
+    <div class="av-id">
+      <div class="av-ava {{ a.rarity }}"><span class="fb">{{ a.name[:2]|upper }}</span>
+        <img src="/static/artifacts/{{ a.slug }}.webp" alt="{{ a.name }}" loading="lazy" data-img></div>
+      <div style="min-width:0">
+        <div class="av-name">{{ a.name }}{% if a.maxed %}<span class="av-badge">Max</span>{% endif %}</div>
+        <div class="av-rar {{ a.rarity }}">{{ a.rarity }}</div>
+      </div>
+    </div>
+    <div class="av-lvl {{ 'max' if a.maxed else '' }}">{{ a.level }}<span class="sep">/{{ a.max_level }}</span></div>
+    <div class="av-ex">{% if a.exemplar %}Exemplar{% else %}<span class="off">&mdash;</span>{% endif %}</div>
+  </div>
+  {% endfor %}
+  {% endfor %}
+  {% endif %}
+
+  <p class="text-[0.7rem] text-muted text-center mt-8">Artifact icons © Farlight Games.</p>
+</div>
+<script src="/static/js/artifacts_view.js"></script>
+{% endblock %}

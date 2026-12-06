@@ -505,6 +505,14 @@
                    style="font-size: 0.85em; text-decoration: none; color: #FCA5A5;"
                    data-stop-propagation>🔥{% if burn_n > 1 %}<span style="font-family: var(--font-mono); font-size: 0.85em; margin-left: 1px;">×{{ burn_n }}</span>{% endif %}</a>
               {% endif %}
+              {% set pen_n = penalties_count_by_char.get(row.character_id, 0) %}
+              {% if pen_n > 0 %}
+                <a href="/player/{{ row.character_id }}#penalties"
+                   title="{{ pen_n }} penalty{{ 'ies' if pen_n > 1 else '' }} this season"
+                   class="ml-1 inline-block align-middle hover:text-cyan-300 transition-colors"
+                   style="font-size: 0.85em; text-decoration: none; color: #F87171;"
+                   data-stop-propagation>✕{% if pen_n > 1 %}<span style="font-family: var(--font-mono); font-size: 0.85em; margin-left: 1px;">×{{ pen_n }}</span>{% endif %}</a>
+              {% endif %}
             </td>
             <td class="col-pin col-pin-3 col-id font-mono"
                 data-character-id="{{ row.character_id }}"

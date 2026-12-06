@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Cost to max · {{ alliance.name }}{% endblock %}
+{% block head_extra %}
+<style>
+  .cost-card { border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-card); padding:1.1rem 1.2rem; margin-bottom:1rem; }
+  .cost-card h2 { font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:0.8rem; }
+  .cost-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.7rem 1.1rem; }
+  .cost-cell { display:flex; flex-direction:column; gap:0.1rem; }
+  .cost-cell .k { font-family:var(--font-mono); font-size:0.64rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--color-text-muted); }
+  .cost-cell .v { font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .cost-head { border-color:var(--color-cyan); }
+  .cost-head .v { font-size:1.25rem; }
+  .cost-split { display:grid; grid-template-columns:repeat(2,1fr); gap:0.3rem 1.3rem; margin-top:0.9rem; padding-top:0.8rem; border-top:1px dashed var(--color-border); }
+  .cost-split .srow { display:flex; justify-content:space-between; font-size:0.82rem; }
+  .cost-split .srow .lvl { font-family:var(--font-mono); color:var(--color-text-muted); font-variant-numeric:tabular-nums; }
+  @media (max-width:700px){ .cost-grid{ grid-template-columns:repeat(2,1fr);} .cost-split{ grid-template-columns:1fr;} }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-10">
+  <section class="mb-6">
+    <a href="/my-profile" class="text-sm text-secondary hover:text-cyan-300">&larr; My Profile</a>
+    <h1 class="font-display text-4xl leading-tight mt-2">Cost to max</h1>
+    <p class="text-secondary text-sm mt-1">What you still need to finish all research and buildings, based on your saved levels.{% if has_character %} · {{ faction_label }}{% endif %}</p>
+  </section>
+
+  {% if not has_character %}
+  <div role="alert" class="mb-6 p-4 border border-amber-700 bg-amber-900/20 text-amber-100 rounded text-sm">Account not linked to a character.</div>
+  {% else %}
+
+  {% if all_done %}
+  <div class="mb-5 p-4 border border-cyan-800 bg-cyan-900/20 text-cyan-100 rounded text-sm">Everything is maxed — nothing left to build. 🎉</div>
+  {% endif %}
+
+  {% macro cells(t) %}
+    <div class="cost-cell"><span class="k">Gold</span><span class="v">{{ t.gold_f }}</span></div>
+    <div class="cost-cell"><span class="k">Wood</span><span class="v">{{ t.wood_f }}</span></div>
+    <div class="cost-cell"><span class="k">Stone</span><span class="v">{{ t.stone_f }}</span></div>
+    <div class="cost-cell"><span class="k">Mana</span><span class="v">{{ t.mana_f }}</span></div>
+    <div class="cost-cell"><span class="k">Time</span><span class="v">{{ t.time_f }}</span></div>
+    <div class="cost-cell"><span class="k">Power</span><span class="v">+{{ t.power_f }}</span></div>
+  {% endmacro %}
+
+  <div class="cost-card cost-head">
+    <h2>Total remaining — Research + Buildings</h2>
+    <div class="cost-grid">{{ cells(grand) }}</div>
+  </div>
+
+  <div class="cost-card">
+    <h2>Research</h2>
+    <div class="cost-grid">{{ cells(research.total) }}</div>
+    <div class="cost-split">
+      <div class="srow"><span>Economy</span><span class="lvl">{{ research.economy.gold_f }} gold · +{{ research.economy.power_f }} pw</span></div>
+      <div class="srow"><span>Military</span><span class="lvl">{{ research.military.gold_f }} gold · +{{ research.military.power_f }} pw</span></div>
+    </div>
+  </div>
+
+  <div class="cost-card">
+    <h2>Buildings</h2>
+    <div class="cost-grid">{{ cells(buildings.total) }}</div>
+  </div>
+
+  <p class="text-secondary text-xs mt-4">Remaining cost from your current levels to max. Time = base game time (before speed bonuses). Data © Farlight Games.</p>
+  {% endif %}
+</div>
+{% endblock %}

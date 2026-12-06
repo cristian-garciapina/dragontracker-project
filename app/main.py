@@ -32,6 +32,7 @@ from .auth_routes import router as auth_router
 from .signup_routes import router as signup_router
 from .staff_routes import router as staff_router
 from .profile_routes import router as profile_router
+# [codfan-disabled 20261103-112145] from .game_profile_routes import router as game_profile_router
 from .settings_routes import router as settings_router
 from .reset_routes import router as reset_router
 from .alliance_settings_routes import router as alliance_settings_router
@@ -41,6 +42,7 @@ from .recruitment_routes import router as recruitment_router
 from .events_routes import router as events_router
 from .farming_windows_routes import router as farming_windows_router
 from .player_routes import router as player_router
+from .gamebot_routes import router as gamebot_router
 from .discord_oauth import router as discord_oauth_router
 from .api_routes import router as api_router
 from .audit_routes import router as audit_router
@@ -72,6 +74,14 @@ app.include_router(auth_router)
 app.include_router(signup_router)
 app.include_router(staff_router)
 app.include_router(profile_router)
+# [codfan-disabled 20261103-112145] from .building_profile_routes import router as building_profile_router
+# [codfan-disabled 20261103-112145] from .research_profile_routes import router as research_profile_router
+# [codfan-disabled 20261103-112145] from .cost_profile_routes import router as cost_profile_router
+# [codfan-disabled 20261103-112145] from .warpet_calc_routes import router as warpet_calc_router
+# [codfan-disabled 20261103-112145] app.include_router(research_profile_router)
+# [codfan-disabled 20261103-112145] app.include_router(building_profile_router)
+# [codfan-disabled 20261103-112145] app.include_router(game_profile_router)
+# [codfan-disabled 20261103-112145] app.include_router(cost_profile_router)
 app.include_router(settings_router)
 app.include_router(reset_router)
 app.include_router(alliance_settings_router)
@@ -80,6 +90,7 @@ app.include_router(recruitment_router)
 app.include_router(events_router)
 app.include_router(farming_windows_router)
 app.include_router(player_router)
+app.include_router(gamebot_router)
 app.include_router(discord_oauth_router)
 app.include_router(password_reset_router)
 app.include_router(seasons_router)
@@ -88,6 +99,7 @@ app.include_router(farlight_router)
 app.include_router(audit_router)
 app.include_router(csp_report_router)
 app.include_router(manual_router)
+# [codfan-disabled 20261103-112145] app.include_router(warpet_calc_router)
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -417,6 +429,7 @@ async def roster(
         "total_count": 0,
         "ids_with_notes": set(),
         "burns_count_by_char": {},
+        "penalties_count_by_char": {},
         "filtered_count": 0,
         "filters": {
             "q": q,
@@ -518,7 +531,24 @@ async def roster(
     context["ids_with_notes"] = queries.get_character_ids_with_notes(db) if is_staff_roster else set()
     context["ids_with_discord"] = queries.get_character_ids_with_discord(db)
     context["burns_count_by_char"] = queries.get_character_ids_burned_this_season(db, season.id)
+    context["penalties_count_by_char"] = queries.get_character_ids_penalized_this_season(db, season.id)
 
     return templates.TemplateResponse(
         request=request, name="dashboard/roster.html", context=context
     )
+
+
+# [codfan-redirects] redirections propres pour les routes codfan désactivées (303 -> /dashboard)
+from fastapi.responses import RedirectResponse as _codfan_Redirect
+
+@app.get("/my-profile")
+async def _codfan_myprofile_root():
+    return _codfan_Redirect(url="/dashboard", status_code=303)
+
+@app.get("/my-profile/{rest:path}")
+async def _codfan_myprofile_sub(rest: str):
+    return _codfan_Redirect(url="/dashboard", status_code=303)
+
+@app.get("/warpet-calc")
+async def _codfan_warpet_calc():
+    return _codfan_Redirect(url="/dashboard", status_code=303)

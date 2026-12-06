@@ -283,19 +283,19 @@
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs text-muted uppercase tracking-wider mb-1" for="merits_before">Merits before (optional)</label>
-          <input id="merits_before" name="merits_before" type="text" inputmode="numeric"
-                 placeholder="Leave empty to auto-detect"
+          <label class="block text-xs text-muted uppercase tracking-wider mb-1" for="merits_before">Merits before</label>
+          <input id="merits_before" name="merits_before" type="text" inputmode="numeric" required
+                 placeholder="e.g. 4200000"
                  class="w-full px-3 py-2 bg-elevated border border-edge rounded-sm text-primary font-mono text-sm">
         </div>
         <div>
-          <label class="block text-xs text-muted uppercase tracking-wider mb-1" for="merits_after">Merits after (optional)</label>
-          <input id="merits_after" name="merits_after" type="text" inputmode="numeric"
-                 placeholder="Leave empty to auto-detect"
+          <label class="block text-xs text-muted uppercase tracking-wider mb-1" for="merits_after">Merits after</label>
+          <input id="merits_after" name="merits_after" type="text" inputmode="numeric" required
+                 placeholder="e.g. 5050000"
                  class="w-full px-3 py-2 bg-elevated border border-edge rounded-sm text-primary font-mono text-sm">
         </div>
       </div>
-      <p class="text-[10px] text-muted -mt-2">Delta (after − before) is stored as Merits gained and deducted from M/P%. Empty fields fall back to the closest cumulative snapshot before / after the burn date.</p>
+      <p class="text-[10px] text-muted">Merits gained during the burn (after − before) — deducted from M/P%. Both required.</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs text-muted uppercase tracking-wider mb-1" for="power_before">Power before (optional)</label>
@@ -404,6 +404,108 @@
     {% endif %}
   </section>
 
+  <section data-section="penalties" id="penalties" class="mb-16">
+    <div class="flex items-center gap-2 mb-4">
+      <h2 class="font-display text-2xl">Penalties</h2>
+      {% if active_season %}<span class="text-xs text-muted font-mono">· {{ active_season.name }}</span>{% endif %}
+    </div>
+    <p class="text-xs text-muted mb-4">Staff merit penalties on a given day. Removes war-effort merits — destroyed (red) or reclassified as farming (mustard). Visible to all members.</p>
+
+    {% if is_staff and active_season %}
+    {% if request.query_params.get('err') == 'penalty_pending' %}
+      <p class="text-xs text-red-400 mb-3 font-mono">Whole-day penalty needs the day ingested first — use a past date, or enter an exact amount for today.</p>
+    {% elif request.query_params.get('err') == 'penalty_amount' %}
+      <p class="text-xs text-red-400 mb-3 font-mono">Amount must be a positive number.</p>
+    {% endif %}
+    <form method="post" action="/player/{{ member.character_id }}/penalties" class="mb-6 space-y-3 border border-edge bg-card rounded-sm p-4">
+      <p class="text-xs uppercase tracking-wider text-muted font-mono">Apply penalty (staff)</p>
+      <div>
+        <label class="block text-xs text-muted uppercase tracking-wider mb-1" for="penalty_date">Penalty date</label>
+        <input id="penalty_date" name="penalty_date" type="date" value="{{ today_iso }}" class="w-full px-3 py-2 bg-elevated border border-edge rounded-sm text-primary font-mono text-sm">
+        <p class="text-[10px] text-muted mt-1">Day the merits were gained. Multiple penalties per day allowed.</p>
+      </div>
+      <div>
+        <label class="block text-xs text-muted uppercase tracking-wider mb-1" for="penalty_amount">Amount</label>
+        <input id="penalty_amount" name="amount" type="text" inputmode="numeric" placeholder="Leave empty = whole day" class="w-full px-3 py-2 bg-elevated border border-edge rounded-sm text-primary font-mono text-sm">
+        <p class="text-[10px] text-muted mt-1">Empty = all war merits of that day (day must be already ingested, not today). A number = remove exactly that many.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="penalty_as_farming" name="as_farming" type="checkbox" value="1" class="w-4 h-4 bg-elevated border border-edge rounded-sm">
+        <label class="text-xs text-secondary" for="penalty_as_farming">Reclassify as farming (mustard) instead of destroying (red)</label>
+      </div>
+      <div>
+        <label class="block text-xs text-muted uppercase tracking-wider mb-1" for="penalty_notes">Reason</label>
+        <input id="penalty_notes" name="notes" type="text" maxlength="2000" placeholder="e.g. merit farming during war window" class="w-full px-3 py-2 bg-elevated border border-edge rounded-sm text-primary text-sm">
+      </div>
+      <div class="flex justify-end">
+        <button type="submit" class="text-xs px-4 py-2 border rounded-sm tracking-wider uppercase transition-colors" style="border-color: rgba(248,113,113,0.6); color: #F87171;">✕ Apply penalty</button>
+      </div>
+    </form>
+    {% endif %}
+
+    {% if history %}
+    <div class="space-y-2">
+      {% for h in history %}
+        {% set sp = penalties_by_season.get(h.season_id, []) %}
+        {% if sp or h.season_active %}
+        <details class="border border-edge bg-card rounded-sm" {% if h.season_active %}open{% endif %}>
+          <summary class="cursor-pointer px-4 py-3 flex items-center justify-between gap-3 hover:bg-elevated transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="text-primary font-display text-lg">{{ h.season_name }}</span>
+              {% if h.season_active %}<span class="text-[0.65rem] uppercase tracking-wider text-cyan">Active</span>{% endif %}
+              <span class="text-xs text-muted font-mono">{{ sp|length }} penalt{% if sp|length != 1 %}ies{% else %}y{% endif %}</span>
+            </div>
+          </summary>
+          {% if sp %}
+          <div class="border-t border-edge px-4 py-4 space-y-3">
+            {% for p in sp %}
+            <div class="border border-edge bg-elevated rounded-sm p-4" style="border-left: 2px solid {% if p.as_farming %}#D4A017{% else %}#F87171{% endif %};">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex-1 min-w-[200px]">
+                  <p class="font-mono text-sm text-primary">
+                    <span style="color: {% if p.as_farming %}#D4A017{% else %}#F87171{% endif %};">✕</span> {{ p.penalty_date.strftime('%Y-%m-%d') }}
+                    <span class="text-muted">·</span>
+                    {% if p.as_farming %}<span style="color:#D4A017;">→ farming</span>{% else %}<span style="color:#F87171;">destroyed</span>{% endif %}
+                  </p>
+                  <p class="text-sm mt-1 font-mono" style="color: {% if p.as_farming %}#D4A017{% else %}#F87171{% endif %};">
+                    {% if p.amount %}−{{ '{:,}'.format(p.amount).replace(',', ' ') }} merits{% else %}whole day{% endif %}
+                  </p>
+                  {% if p.notes %}<p class="text-xs text-secondary mt-1">{{ p.notes }}</p>{% endif %}
+                  <p class="text-xs text-muted mt-1">Recorded by {{ p.recorded_by or '—' }} · {{ p.recorded_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                {% if is_staff and h.season_active %}
+                <div class="flex items-center gap-3">
+                  <details class="text-right">
+                    <summary class="text-xs text-muted hover:text-cyan-300 cursor-pointer transition-colors list-none" title="Edit penalty">Edit</summary>
+                    <form method="post" action="/player/{{ member.character_id }}/penalties/{{ p.id }}/edit" class="mt-3 space-y-2 text-left border border-edge bg-card rounded-sm p-3" style="min-width:240px;">
+                      <input name="penalty_date" type="date" value="{{ p.penalty_date.strftime('%Y-%m-%d') }}" class="w-full px-2 py-1 bg-elevated border border-edge rounded-sm text-primary font-mono text-xs">
+                      <input name="amount" type="text" inputmode="numeric" value="{{ p.amount if p.amount else '' }}" placeholder="Leave empty = whole day" class="w-full px-2 py-1 bg-elevated border border-edge rounded-sm text-primary font-mono text-xs">
+                      <label class="flex items-center gap-2 text-xs text-secondary">
+                        <input name="as_farming" type="checkbox" value="1" {% if p.as_farming %}checked{% endif %} class="w-4 h-4 bg-elevated border border-edge rounded-sm"> Reclassify as farming
+                      </label>
+                      <input name="notes" type="text" maxlength="2000" value="{{ p.notes or '' }}" placeholder="Reason" class="w-full px-2 py-1 bg-elevated border border-edge rounded-sm text-primary text-xs">
+                      <button type="submit" class="text-xs px-3 py-1 border rounded-sm uppercase tracking-wider transition-colors" style="border-color: rgba(248,113,113,0.6); color:#F87171;">Save</button>
+                    </form>
+                  </details>
+                  <form method="post" action="/player/{{ member.character_id }}/penalties/{{ p.id }}/delete" data-confirm="Delete this penalty? Merits will be restored to the season score.">
+                    <button type="submit" class="text-xs text-muted hover:text-red-400 transition-colors" title="Delete penalty">Delete</button>
+                  </form>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </details>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted text-sm italic">No penalties recorded.</p>
+    {% endif %}
+  </section>
+
   {# ============================================== ROLE BREAKDOWN #}
   {% if latest_stat %}
     {% set inf = latest_stat.merits_infantry or 0 %}
@@ -479,13 +581,15 @@
       container.innerHTML = '<div class="text-slate-500 text-sm">No daily snapshots for this season.</div>';
       return;
     }
-    const farm = data.reduce((s,d) => s + (d.farming_merits || 0), 0);
+    const farm = data.reduce((s,d) => s + Math.max(0, (d.farming_merits || 0) - (d.penalty_farming_merits || 0)), 0);
     const burn = data.reduce((s,d) => s + (d.burn_merits || 0), 0);
     const war = data.reduce((s,d) => s + (d.war_merits || 0), 0);
-    const grand = farm + burn + war;
+    const pen = data.reduce((s,d) => s + (d.penalty_total_merits || 0), 0);
+    const grand = farm + burn + war + pen;
     const fpct = grand ? (farm*100/grand).toFixed(1) : '0';
     const bpct = grand ? (burn*100/grand).toFixed(1) : '0';
     const wpct = grand ? (war*100/grand).toFixed(1) : '0';
+    const ppct = grand ? (pen*100/grand).toFixed(1) : '0';
 
     container.innerHTML = `
       <div class="grid grid-cols-2 gap-3 mb-4">
@@ -504,11 +608,17 @@
           <div class="text-2xl font-mono text-cyan-300 mt-1">${num(war)}</div>
           <div class="text-xs text-slate-500 mt-1">${wpct}% of total</div>
         </div>
+        <div class="bg-slate-900/60 border border-red-500/20 rounded-lg p-4">
+          <div class="text-xs uppercase tracking-wider text-red-400/80">Penalty</div>
+          <div class="text-2xl font-mono text-red-300 mt-1">${num(pen)}</div>
+          <div class="text-xs text-slate-500 mt-1">${ppct}% of total</div>
+        </div>
       </div>
       <div class="flex gap-4 text-xs text-slate-400 mb-3">
         <span class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm" style="background:#eda100"></span>Farming window (declared)</span>
         <span class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm" style="background:#f97316"></span>Burn</span>
         <span class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm" style="background:#22d3ee"></span>War effort</span>
+        <span class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-sm" style="background:#f87171"></span>Penalty</span>
       </div>
       <div style="position:relative;width:100%;height:280px;">
         <canvas id="ev-daily-chart" role="img" aria-label="Daily merits chart"></canvas>
@@ -516,18 +626,31 @@
     `;
 
     const labels = data.map(d => { const p = d.date.split('-'); return p[2]+'/'+p[1]; });
-    const farmingArr = data.map(d => d.farming_merits || 0);
+    const farmPenArr = data.map(d => d.penalty_farming_merits || 0);
+    const farmingArr = data.map(d => Math.max(0, (d.farming_merits || 0) - (d.penalty_farming_merits || 0)));
     const burnArr = data.map(d => d.burn_merits || 0);
     const warArr = data.map(d => d.war_merits || 0);
+    const penArr = data.map(d => d.penalty_merits || 0);
 
+    function evStripes(c1, c2) {
+      const pc = document.createElement('canvas'); pc.width = 8; pc.height = 8;
+      const x = pc.getContext('2d');
+      x.fillStyle = c1; x.fillRect(0, 0, 8, 8);
+      x.strokeStyle = c2; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(-2, 8); x.lineTo(8, -2); x.moveTo(2, 10); x.lineTo(10, 2); x.stroke();
+      return x.createPattern(pc, 'repeat');
+    }
+    const farmPenFill = evStripes('#eda100', '#f87171');
     const draw = () => { chart = new Chart(document.getElementById('ev-daily-chart'), {
       type: 'bar',
       data: {
         labels: labels,
         datasets: [
           { label: 'Farming', data: farmingArr, backgroundColor: '#eda100', stack: 'daily', borderWidth: 0 },
+          { label: 'Farming (penalty)', data: farmPenArr, backgroundColor: farmPenFill, stack: 'daily', borderWidth: 0 },
           { label: 'Burn',    data: burnArr,    backgroundColor: '#f97316', stack: 'daily', borderWidth: 0 },
-          { label: 'War',     data: warArr,     backgroundColor: '#22d3ee', stack: 'daily', borderWidth: 0 }
+          { label: 'War',     data: warArr,     backgroundColor: '#22d3ee', stack: 'daily', borderWidth: 0 },
+          { label: 'Penalty', data: penArr,     backgroundColor: '#f87171', stack: 'daily', borderWidth: 0 }
         ]
       },
       options: {

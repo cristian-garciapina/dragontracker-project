@@ -1,0 +1,661 @@
+{
+ "_captured": "2026-10-17",
+ "_source": "codfan /api/warpet/stats (sweep doux ~1.3s, 3/lot)",
+ "_note": "27 signatures (talent). flat[rank]=champ@attr0 (==meta.values), coef[rank]=pente attribut=(champ@347-champ@0)/347. family: direct(Base)|proc(Initial Damage)|other(mecanique propre: HP, Burning Mark, %, multi-hit...). trigger/casts si presents.",
+ "count": 27,
+ "errors": [],
+ "signatures": [
+  {
+   "id": 25,
+   "name": "Arrogance",
+   "pet": "Berserk Faedrake",
+   "attr": "Agility",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 6,
+    "1": 9,
+    "2": 16,
+    "3": 26
+   },
+   "coef": {
+    "0": 0.038,
+    "1": 0.062,
+    "2": 0.104,
+    "3": 0.173333
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 26,
+   "name": "Barbarism",
+   "pet": "Shadow Manticore",
+   "attr": "Luck",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 22,
+    "1": 36,
+    "2": 60,
+    "3": 100
+   },
+   "coef": {
+    "0": 0.144,
+    "1": 0.24,
+    "2": 0.4,
+    "3": 0.666667
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 32,
+   "name": "Coil",
+   "pet": "Mossrock Aurochs",
+   "attr": "Strength",
+   "type": "Physical",
+   "family": "other",
+   "field": "Total HP bonus during Coil window",
+   "trigger": 2,
+   "casts": null,
+   "flat": {
+    "0": 0.025,
+    "1": 0.036,
+    "2": 0.06,
+    "3": 0.1
+   },
+   "coef": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "compKeys": [
+    "Total HP bonus during Coil window",
+    "Base Value (Damage #1)",
+    "Base Value (Damage #2)",
+    "Trigger/sec"
+   ],
+   "cadence": "perCast"
+  },
+  {
+   "id": 33,
+   "name": "Concentration",
+   "pet": "Snowpeak Roc",
+   "attr": "Luck",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 22,
+    "1": 36,
+    "2": 60,
+    "3": 100
+   },
+   "coef": {
+    "0": 0.144,
+    "1": 0.24,
+    "2": 0.4,
+    "3": 0.666667
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 40,
+   "name": "Exuberance",
+   "pet": "Golden Roc",
+   "attr": "Agility",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 35,
+    "1": 58,
+    "2": 96,
+    "3": 160
+   },
+   "coef": {
+    "0": 0.231,
+    "1": 0.384,
+    "2": 0.64,
+    "3": 1.066667
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 43,
+   "name": "Firecage",
+   "pet": "Flaming Manticore",
+   "attr": "Intelligence",
+   "type": "Magic",
+   "family": "other",
+   "field": "Base Value (Direct Damage)",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 22,
+    "1": 36,
+    "2": 60,
+    "3": 100
+   },
+   "coef": {
+    "0": 0.146667,
+    "1": 0.24,
+    "2": 0.4,
+    "3": 0.666667
+   },
+   "compKeys": [
+    "Base Value (Direct Damage)",
+    "Base Value (Molten Field)",
+    "Burning Mark effect",
+    "Total Burning Mark effect"
+   ],
+   "cadence": "perCast"
+  },
+  {
+   "id": 46,
+   "name": "Gleaming Blade",
+   "pet": "Blade Manticore",
+   "attr": "Agility",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 15,
+    "1": 25,
+    "2": 42,
+    "3": 70
+   },
+   "coef": {
+    "0": 0.1008,
+    "1": 0.168,
+    "2": 0.28,
+    "3": 0.466667
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 51,
+   "name": "Icecore",
+   "pet": "Ice Lizard",
+   "attr": "Intelligence",
+   "type": "Magic",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": 2.54,
+   "flat": {
+    "0": 7,
+    "1": 12,
+    "2": 20,
+    "3": 33
+   },
+   "coef": {
+    "0": 0.049,
+    "1": 0.08,
+    "2": 0.133333,
+    "3": 0.222
+   },
+   "cadence": "rageCast"
+  },
+  {
+   "id": 52,
+   "name": "Infection",
+   "pet": "Venomous Lizard",
+   "attr": "Agility",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 8,
+    "1": 13,
+    "2": 21,
+    "3": 35
+   },
+   "coef": {
+    "0": 0.051,
+    "1": 0.084,
+    "2": 0.14,
+    "3": 0.233333
+   },
+   "cadence": "rate"
+  },
+  {
+   "id": 80,
+   "name": "Moonrage",
+   "pet": "Moonbear",
+   "attr": "Strength",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 0.0043,
+    "1": 0.007,
+    "2": 0.012,
+    "3": 0.02
+   },
+   "coef": {
+    "0": 2.9e-05,
+    "1": 4.8e-05,
+    "2": 8e-05,
+    "3": 0.000133
+   }
+  },
+  {
+   "id": 81,
+   "name": "Outburst",
+   "pet": "Auric Warhound",
+   "attr": "Agility",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 26,
+    "1": 44,
+    "2": 72,
+    "3": 120
+   },
+   "coef": {
+    "0": 0.1728,
+    "1": 0.288,
+    "2": 0.48,
+    "3": 0.8
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 83,
+   "name": "Painbloom",
+   "pet": "Sapphire Faedrake",
+   "attr": "Intelligence",
+   "type": "Magic",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 30,
+    "1": 50,
+    "2": 84,
+    "3": 140
+   },
+   "coef": {
+    "0": 0.202,
+    "1": 0.336,
+    "2": 0.56,
+    "3": 0.933333
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 85,
+   "name": "Puncture",
+   "pet": "Barbed Manticore",
+   "attr": "Luck",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 22,
+    "1": 36,
+    "2": 60,
+    "3": 100
+   },
+   "coef": {
+    "0": 0.144,
+    "1": 0.24,
+    "2": 0.4,
+    "3": 0.666667
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 88,
+   "name": "Quickening",
+   "pet": "Bruinbear",
+   "attr": "Strength",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 5,
+    "1": 9,
+    "2": 15,
+    "3": 25
+   },
+   "coef": {
+    "0": 0.036,
+    "1": 0.06,
+    "2": 0.1,
+    "3": 0.166667
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 89,
+   "name": "Ravage",
+   "pet": "Night Roc",
+   "attr": "Luck",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": 0.3,
+   "casts": null,
+   "flat": {
+    "0": 13,
+    "1": 22,
+    "2": 36,
+    "3": 60
+   },
+   "coef": {
+    "0": 0.0864,
+    "1": 0.144,
+    "2": 0.24,
+    "3": 0.4
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 92,
+   "name": "Shadow Hunter",
+   "pet": "Shadow Faedrake",
+   "attr": "Intelligence",
+   "type": "Magic",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 22,
+    "1": 36,
+    "2": 60,
+    "3": 100
+   },
+   "coef": {
+    "0": 0.144,
+    "1": 0.24,
+    "2": 0.4,
+    "3": 0.666667
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 94,
+   "name": "Soul Source",
+   "pet": "Seraphic Faedrake",
+   "attr": "Intelligence",
+   "type": "Magic",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 21,
+    "1": 35,
+    "2": 57,
+    "3": 95
+   },
+   "coef": {
+    "0": 0.1368,
+    "1": 0.228,
+    "2": 0.38,
+    "3": 0.633333
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 95,
+   "name": "Stone Aura",
+   "pet": "Sand Lizard",
+   "attr": "Intelligence",
+   "type": "Overall",
+   "family": "other",
+   "field": null,
+   "trigger": null,
+   "casts": null,
+   "flat": {},
+   "coef": {},
+   "compKeys": []
+  },
+  {
+   "id": 98,
+   "name": "Tempest",
+   "pet": "Thunder Lizard",
+   "attr": "Intelligence",
+   "type": "Magic",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 29,
+    "1": 48,
+    "2": 80,
+    "3": 133
+   },
+   "coef": {
+    "0": 0.191,
+    "1": 0.32,
+    "2": 0.533333,
+    "3": 0.889
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 107,
+   "name": "North Wind",
+   "pet": "Windweasel",
+   "attr": "Luck",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 7,
+    "1": 11,
+    "2": 18,
+    "3": 30
+   },
+   "coef": {
+    "0": 0.046667,
+    "1": 0.073333,
+    "2": 0.12,
+    "3": 0.2
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 110,
+   "name": "Blowoff",
+   "pet": "Brimstone Aurochs",
+   "attr": "Strength",
+   "type": "Physical",
+   "family": "proc",
+   "field": "Initial Damage",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 9,
+    "1": 14,
+    "2": 24,
+    "3": 40
+   },
+   "coef": {
+    "0": 0.057778,
+    "1": 0.096,
+    "2": 0.16,
+    "3": 0.266667
+   },
+   "cadence": "mixed"
+  },
+  {
+   "id": 113,
+   "name": "Good Fortune",
+   "pet": "Bullionbeast",
+   "attr": "Agility",
+   "type": "Physical",
+   "family": "proc",
+   "field": "Initial Damage",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 18,
+    "1": 30,
+    "2": 50,
+    "3": 83
+   },
+   "coef": {
+    "0": 0.12,
+    "1": 0.2,
+    "2": 0.333333,
+    "3": 0.555556
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 115,
+   "name": "Foxfire",
+   "pet": "Magifox",
+   "attr": "Intelligence",
+   "type": "Magic",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 21,
+    "1": 36,
+    "2": 60,
+    "3": 100
+   },
+   "coef": {
+    "0": 0.14,
+    "1": 0.24,
+    "2": 0.4,
+    "3": 0.666667
+   },
+   "cadence": "perCast"
+  },
+  {
+   "id": 117,
+   "name": "Frost Armor",
+   "pet": "Frostbear",
+   "attr": "Strength",
+   "type": "Physical",
+   "family": "direct",
+   "field": "Base",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 27,
+    "1": 48,
+    "2": 78,
+    "3": 129
+   },
+   "coef": {
+    "0": 0.186,
+    "1": 0.312,
+    "2": 0.52,
+    "3": 0.867
+   },
+   "cadence": "rate"
+  },
+  {
+   "id": 121,
+   "name": "Corrosion",
+   "pet": "Toxisaur",
+   "attr": "Luck",
+   "type": "Physical",
+   "family": "other",
+   "field": "Base Value (Direct Damage, 3 Legions)",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 46.2,
+    "1": 69.3,
+    "2": 117.6,
+    "3": 195.3
+   },
+   "coef": {
+    "0": 0.308,
+    "1": 0.462,
+    "2": 0.784,
+    "3": 1.302
+   },
+   "compKeys": [
+    "Base Value (Direct Damage, 3 Legions)",
+    "Putrefaction bonus per stack (15%)",
+    "Expected Putrefaction stacks",
+    "Putrefaction consumption total",
+    "Healing bonus per stack (informational — 10s window, next Innate heal only)",
+    "Healing bonus total (× 6 stacks)"
+   ],
+   "cadence": "perCast"
+  },
+  {
+   "id": 124,
+   "name": "Mischief",
+   "pet": "Blazehound",
+   "attr": "Agility",
+   "type": "Physical",
+   "family": "other",
+   "field": "Base Value (per hit, 3 hits)",
+   "trigger": null,
+   "casts": null,
+   "flat": {
+    "0": 30,
+    "1": 48,
+    "2": 81,
+    "3": 135
+   },
+   "coef": {
+    "0": 0.2,
+    "1": 0.32,
+    "2": 0.54,
+    "3": 0.9
+   },
+   "compKeys": [
+    "Base Value (per hit, 3 hits)",
+    "Mischievous Mark stacks consumed",
+    "Mischievous Mark extra hits"
+   ],
+   "cadence": "perCast"
+  },
+  {
+   "id": 128,
+   "name": "Friendship",
+   "pet": "Stripebear",
+   "attr": "Strength",
+   "type": "Physical",
+   "family": "other",
+   "field": null,
+   "trigger": null,
+   "casts": null,
+   "flat": {},
+   "coef": {},
+   "compKeys": []
+  }
+ ]
+}

@@ -30,3 +30,30 @@ def require_ingest_token(authorization: str = Header(...)) -> None:
             detail="Invalid or missing bearer token.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+
+GAMEBOT_TOKEN = os.environ.get("GAMEBOT_TOKEN")
+
+
+def require_gamebot_token(authorization: str = Header(...)) -> None:
+    """FastAPI dependency for the gamebot ingestion endpoint.
+
+    Expects `Authorization: Bearer <token>` to match GAMEBOT_TOKEN exactly.
+    Constant-time comparison. 500 if the token is not configured, so a
+    misconfiguration fails closed rather than silently accepting.
+
+    This token grants exactly one capability: dropping a gamebot case.
+    It cannot read the site, accept a case, or touch the M/P.
+    """
+    if GAMEBOT_TOKEN is None:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Gamebot ingestion not configured.",
+        )
+    expected = f"Bearer {GAMEBOT_TOKEN}"
+    if not secrets.compare_digest(authorization, expected):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing bearer token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )

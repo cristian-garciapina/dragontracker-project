@@ -30,3 +30,4 @@ data/
 .aider.input.history
 .aider.tags.cache.v4/
 node_modules/
+*.bak*

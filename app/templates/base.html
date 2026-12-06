@@ -449,6 +449,22 @@
     footer {
       flex-shrink: 0;
     }
+
+    /* --- Scrollbars (thin, themed) ----------------------------------- */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-ring) transparent;
+    }
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background-color: var(--color-ring);
+      border-radius: 8px;
+      border: 2px solid var(--color-bg-base);
+    }
+    *::-webkit-scrollbar-thumb:hover { background-color: var(--color-text-muted); }
+    *::-webkit-scrollbar-corner { background: transparent; }
+
 </style>
 
   {% block head_extra %}{% endblock %}
@@ -460,6 +476,12 @@
     window.evCopy = function (text) {
       if (text == null) return false;
       text = String(text);
+      try {
+        if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+          return true;
+        }
+      } catch (e) {}
 
       // Strategy 1: synchronous execCommand — works on iOS Safari,
       // desktop Chrome/FF/Edge, Android. Must be in the same tick.
@@ -493,11 +515,6 @@
         try { document.body.removeChild(ta); } catch (_) {}
       }
 
-      // Strategy 2: async Clipboard API (fire-and-forget fallback).
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).catch(function () {});
-        return true; // optimistic — API is async but usually works
-      }
       return false;
     };
   </script>
@@ -541,6 +558,7 @@
               <a href="/staff/users" class="nav-dropdown-item" role="menuitem">Users</a>
               <a href="/staff/audit" class="nav-dropdown-item" role="menuitem">Audit log</a>
               {% if user.role == "owner" %}<a href="/staff/settings" class="nav-dropdown-item" role="menuitem">Settings</a>{% endif %}
+              {% if user.role == "owner" %}<a href="/staff/gamebot" class="nav-dropdown-item" role="menuitem">Gamebot</a>{% endif %}
             </div>
           </li>
           {% endif %}
@@ -637,6 +655,7 @@
         <a href="/staff/users" class="drawer-item"><span>Users</span><span class="chev">›</span></a>
         <a href="/staff/audit" class="drawer-item"><span>Audit log</span><span class="chev">›</span></a>
         {% if user.role == "owner" %}<a href="/staff/settings" class="drawer-item"><span>Settings</span><span class="chev">›</span></a>{% endif %}
+        {% if user.role == "owner" %}<a href="/staff/gamebot" class="drawer-item"><span>Gamebot</span><span class="chev">›</span></a>{% endif %}
         {% endif %}
         {% endif %}
       {% endif %}
